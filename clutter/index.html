@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clutter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#5b4bb7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Clutter">
+
+<meta name="claude:search" content="A clutter and life cleanup page with a photo cleanup session timer. Tap Start, switch to your photo app, star the best ones, review the photos taken on today's date across past years, then come back and tap Stop to log the session. Includes a one-time bulk pass checklist and a session log, like a decluttering tracker.">
+<style>
+:root{--bg:#f6f3ee;--panel:#fff;--ink:#1f1d1a;--muted:#6b665e;--line:#e4ded4;--acc:#2f7d74;--acc-soft:#dcefeb;--bad:#b3203f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#171513;--panel:#24211e;--ink:#f1ece4;--muted:#a39c91;--line:#3a3530;--acc:#5bb3a8;--acc-soft:#1f3532;--bad:#ff8c9e}}
+:root[data-theme="dark"]{--bg:#171513;--panel:#24211e;--ink:#f1ece4;--muted:#a39c91;--line:#3a3530;--acc:#5bb3a8;--acc-soft:#1f3532;--bad:#ff8c9e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.5;padding:16px 16px 40px}
+.wrap{max-width:480px;margin:0 auto}
+button,input[type=text]{font:inherit;color:inherit;border:1px solid var(--line);background:var(--panel);border-radius:14px;min-height:46px;padding:6px 14px}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}.tabs button{flex:1}
+.tabs [aria-selected="true"]{border-color:var(--acc);color:var(--acc);font-weight:700}
+.tabs button:disabled{opacity:.5;cursor:default}
+.day{background:var(--acc-soft);border-radius:18px;padding:16px;text-align:center;margin-bottom:14px}
+.day b{display:block;font-size:40px;line-height:1.1}
+.tbar{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:14px}
+.clock{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;margin:4px 0 8px}
+.ctl{display:flex;gap:8px}.ctl button{flex:1}
+.go{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.moves{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.moves label{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
+.moves input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+.moves small{display:block;color:var(--muted)}
+.moves input:checked+span{opacity:.55}
+.lbl{font-size:13px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+h2{font-size:18px;margin:24px 0 6px}
+#notes{width:100%;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:400;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 style="margin:0 0 4px;font-size:28px">Clutter</h1>
+<p style="margin:0 0 14px;color:var(--muted)">Small cleanup sessions. Tap Start, go do it, come back and tap Stop.</p>
+<div class="tabs" id="pages"></div>
+
+<div class="day"><span class="lbl">Today's photos to review</span><b id="today">Dec 26</b><span class="lbl">Search this date in Google Photos to see it across every year.</span><p class="note" style="margin-top:10px">Star the good ones as you go. The cleanup builds you a best-of album too.</p></div>
+
+<div class="tbar">
+<div class="clock" id="clock">0:00</div>
+<div class="ctl"><button class="go" id="startB">Start</button><button id="stopB" disabled style="color:var(--bad)">Stop</button></div>
+<p class="note" id="runL">You can leave this page after Start. The time keeps counting until you tap Stop.</p>
+<input type="number" id="nDel" inputmode="numeric" min="0" placeholder="Photos deleted (optional)" aria-label="Photos deleted" style="width:100%;margin-top:10px;font:inherit;color:inherit;border:1px solid var(--line);background:var(--panel);border-radius:14px;min-height:46px;padding:6px 14px">
+<input type="text" id="notes" placeholder="Note for this session (optional)" aria-label="Note for this session">
+</div>
+
+<h2>One-time bulk pass (optional)</h2>
+<p class="lbl" style="margin:0 0 8px">Clears the junk fast so daily sessions are about the memories. Tick what you cleared this session.</p>
+<ol class="moves" id="bulk"></ol>
+
+<h2>Log</h2>
+<div id="logT"></div>
+<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button id="copyB">Copy for the sheet</button><span class="lbl" id="copyL"></span></div>
+<p class="lbl" id="syncL"></p>
+</div>
+
+<script>
+{
+const KEY='clutter-1';
+const PAGES=[['Photo cleanup',true],['Keep notes (coming)',false],['Paperwork (coming)',false]];
+const BULK=[['Screenshots','Search "screenshots" and clear the old ones'],['Blurry shots','Search "blurry"'],['Near-duplicate bursts','Keep the best of each burst'],['Receipts and documents','Search "receipts" or "documents"']];
+const $=s=>document.querySelector(s);
+const ed=t=>{const d=new Date(t-6*3600e3),p=x=>String(x).padStart(2,'0');return{d:d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate()),t:p(d.getUTCHours())+':'+p(d.getUTCMinutes()),m:d.getUTCMonth(),day:d.getUTCDate()}};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),p=x=>String(x).padStart(2,'0');return h?h+':'+p(m)+':'+p(s%60):m+':'+p(s%60)};
+let S={log:[],run:null,bulk:[]},ref=null,tk=null;
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.log)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(ref)ref.set({j:JSON.stringify(S)}).catch(()=>{})};
+(async()=>{try{const db=await window.claude?.use?.('db'),u=await window.claude?.use?.('user');if(!db||!u)return;
+ const r=db.collection('data/users/'+await u.id()).doc(KEY),s=await r.get();const v=s&&typeof s.data==='function'?s.data():s?.data;
+ if(v&&v.j){const c=JSON.parse(v.j);if((c.log||[]).length>=S.log.length&&!(S.run&&!c.run))S=Object.assign({log:[],run:null,bulk:[]},c)}ref=r;save();draw()}catch(e){}})();
+
+$('#pages').innerHTML=PAGES.map(([n,on],i)=>`<button ${on?'aria-selected="true"':'disabled'}>${n}</button>`).join('');
+function draw(){const t=ed(Date.now());$('#today').textContent=MON[t.m]+' '+t.day;
+ $('#bulk').innerHTML=BULK.map((b,i)=>`<li><label><input type="checkbox" data-i="${i}" ${S.bulk.includes(i)?'checked':''}><span><b>${b[0]}</b><small>${b[1]}</small></span></label></li>`).join('');
+ const on=!!S.run;$('#startB').disabled=on;$('#stopB').disabled=!on;
+ clearInterval(tk);if(on){tk=setInterval(tickC,500)}tickC();logV()}
+function tickC(){$('#clock').textContent=S.run?fmt(Date.now()-S.run.t0):'0:00'}
+$('#bulk').onchange=e=>{const i=+e.target.dataset.i;S.bulk=S.bulk.filter(x=>x!==i);if(e.target.checked)S.bulk.push(i);save()};
+$('#startB').onclick=()=>{const t=ed(Date.now());S.run={t0:Date.now(),day:MON[t.m]+' '+t.day};S.bulk=[];save();draw()};
+$('#stopB').onclick=()=>{if(!S.run)return;const now=Date.now(),a=ed(S.run.t0),b=ed(now),min=Math.round((now-S.run.t0)/6000)/10;
+ const done=S.bulk.map(i=>BULK[i][0]);
+ S.log.push({id:'clutter-'+S.run.t0,date:a.d,page:'Clutter: Photo cleanup',start:a.t,end:b.t,min,mode:'Free',timerSet:'',result:'On this day: '+S.run.day,details:[$('#nDel').value!==''?$('#nDel').value+' photos deleted':'',done.length?'Bulk pass: '+done.join(', '):''].filter(Boolean).join('; '),notes:$('#notes').value.trim(),deleted:$('#nDel').value===''?'':+$('#nDel').value});window.toSheet&&toSheet(S.log[S.log.length-1]);
+ S.run=null;S.bulk=[];$('#notes').value='';$('#nDel').value='';save();draw()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickC()});
+function esc(x){return String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
+function logV(){const L=[...S.log].reverse().slice(0,10);$('#logT').innerHTML=L.length?`<table><tr><th>Date</th><th>Start</th><th>Min</th><th>Result</th></tr>${L.map(x=>`<tr><td>${esc(x.date.slice(5))}</td><td>${esc(x.start)}</td><td>${esc(x.min)}</td><td>${esc(x.result)}</td></tr>`).join('')}</table>`:'<p class="lbl">No sessions yet.</p>'}
+$('#copyB').onclick=async()=>{const H=['Date','Page','Start','End','Active minutes','Mode','Timer set','Result','Details','Notes'],K=['date','page','start','end','min','mode','timerSet','result','details','notes'];
+ try{await navigator.clipboard.writeText([H.join('\t'),...S.log.map(x=>K.map(k=>x[k]).join('\t'))].join('\n'));$('#copyL').textContent='Copied'}catch(e){$('#copyL').textContent='Copy failed'}};
+draw();
+}
+</script>
+<script src="sync.js"></script>
+</body>
+</html>

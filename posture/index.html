@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posture</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#e8743b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Posture">
+
+<style>
+:root{--bg:#f6f3ee;--panel:#fff;--ink:#1f1d1a;--muted:#6b665e;--line:#e4ded4;--acc:#2f7d74;--acc-soft:#dcefeb;--bad:#b3203f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#171513;--panel:#24211e;--ink:#f1ece4;--muted:#a39c91;--line:#3a3530;--acc:#5bb3a8;--acc-soft:#1f3532;--bad:#ff8c9e}}
+:root[data-theme="dark"]{--bg:#171513;--panel:#24211e;--ink:#f1ece4;--muted:#a39c91;--line:#3a3530;--acc:#5bb3a8;--acc-soft:#1f3532;--bad:#ff8c9e}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.5;padding:16px 16px 40px}
+.wrap{max-width:480px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:14px;min-height:46px;padding:6px 14px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1 id="title" style="margin:0 0 4px;font-size:28px">Posture</h1>
+<p id="sub" style="margin:0 0 14px;color:var(--muted)">Tap Start and go. Pick a countdown only when you want a short focus window.</p>
+</header>
+
+<style>
+.tbar{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.clock{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;margin:8px 0}
+.ctl{display:flex;gap:8px}.ctl button{flex:1}
+.go{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.tabs{display:flex;gap:8px;margin:0 0 10px}.tabs button{flex:1}
+.tabs [aria-selected="true"]{border-color:var(--acc);color:var(--acc);font-weight:700}
+.moves{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.moves label{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
+.moves input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+.moves b{display:block}.moves small{color:var(--muted)}
+.moves input:checked+span{opacity:.55}
+.lbl{font-size:13px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.big{display:flex;flex-direction:column;gap:10px;width:100%;min-height:58vh;justify-content:center;text-align:center;background:var(--panel);border:2px solid var(--acc);border-radius:22px;padding:24px 16px}
+.big b{font-size:40px;line-height:1.15}.big .how{font-size:22px;color:var(--muted)}.big .amt{font-size:26px;font-weight:700;color:var(--acc)}.big .tap{font-size:14px;color:var(--muted);margin-top:12px}.big .lbl{font-size:18px}
+.big.done b{font-size:30px}
+.moves li>span{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:400;font-size:12px}
+</style>
+<section>
+<div class="tbar">
+<div class="chips" id="tchips"></div>
+<div class="clock" id="clock">0:00</div>
+<div class="ctl"><button class="go" id="startB">Start</button><button id="pauseB" disabled>Pause</button><button id="stopB" disabled style="color:var(--bad)">Stop</button></div>
+</div>
+<div class="tabs" id="tabs" role="tablist"></div>
+<div id="secTabs" class="tabs"></div>
+<div id="panel"></div>
+<h2 style="font-size:18px;margin:24px 0 4px">Log</h2>
+<div id="logT"></div>
+<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button id="copyB">Copy for the sheet</button><span class="lbl" id="copyL"></span></div>
+<p class="lbl" id="syncL"></p>
+</section>
+</div>
+
+<script>
+{
+/* ---- Page settings: change these to make another routine page ---- */
+const CFG={
+ page:'Posture', key:'posture-1', sub:'Tap Start and go. Pick a countdown only when you want a short focus window.',
+ presets:[5,10], /* proposal: easy to change */
+ sections:[{name:'Routine',moves:[
+  ['Back to the wall','Head, shoulder blades and hips on a wall; chin back','30 seconds'],
+  ['Chin tucks','Pull chin straight back, eyes level','10 × 3-second hold'],
+  ['Shoulder blade squeezes','Back and slightly down, elbows by your sides','10 × 3-second hold'],
+  ['Wall angels, partial','Backs of hands on the wall, only as high as feels fine','8 slow'],
+  ['Pelvic tilt, lying down','Knees bent, ease lower back toward the floor','10 × 3-second hold'],
+  ['Seated neck stretch','Hold the chair, ear toward the opposite shoulder','20 seconds each side']]}],
+ video:{url:'https://youtu.be/SEzrLNj63UI',label:'Your follow-along video',sec:414},
+ note:'Skip anything that hurts.'
+};
+/* ------------------------------------------------------------------ */
+const $=s=>document.querySelector(s);
+const ed=t=>{const d=new Date(t-6*3600e3),p=x=>String(x).padStart(2,'0');return{d:d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate()),t:p(d.getUTCHours())+':'+p(d.getUTCMinutes())}};
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let S={timer:0,log:[]},ref=null;
+try{const v=JSON.parse(localStorage.getItem(CFG.key));if(v&&v.log)S=v}catch(e){}
+const v2=()=>{if(!S.v2){S.timer=0;S.v2=1}};v2();
+const save=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}if(ref)ref.set({j:JSON.stringify(S)}).catch(()=>{})};
+(async()=>{try{const db=await window.claude?.use?.('db'),u=await window.claude?.use?.('user');if(!db||!u)return;
+ const r=db.collection('data/users/'+await u.id()).doc(CFG.key),s=await r.get();const v=s&&typeof s.data==='function'?s.data():s?.data;
+ if(v&&v.j){const c=JSON.parse(v.j);if((c.log||[]).length>=S.log.length)S=c;v2()}ref=r;save();logV();chips()}catch(e){}})();
+
+$('#title').textContent=CFG.page;$('#sub').textContent=CFG.sub;document.title=CFG.page;
+let mode='routine',sec=0,G=null,tk=null,last=0;
+function chips(){$('#tchips').innerHTML=[[0,'Start/Stop'],...CFG.presets.map(m=>[m,m+' min countdown'])].map(([v,l])=>`<button class="chip" data-t="${v}" aria-pressed="${S.timer===v}">${l}</button>`).join('');
+ if(!G)$('#clock').textContent=S.timer?fmt(S.timer*60000):'0:00'}
+$('#tchips').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||G)return;S.timer=+b.dataset.t;save();chips()};
+function tabs(){const T=[['routine','Written routine']];if(CFG.video)T.push(['video','Video']);
+ $('#tabs').innerHTML=T.map(([k,l])=>`<button role="tab" data-m="${k}" aria-selected="${mode===k}">${l}</button>`).join('');
+ $('#secTabs').innerHTML=mode==='routine'&&CFG.sections.length>1?CFG.sections.map((s,i)=>`<button data-s="${i}" aria-selected="${sec===i}">${s.name}</button>`).join(''):'';
+ $('#secTabs').classList.toggle('hide',!(mode==='routine'&&CFG.sections.length>1))}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||G)return;mode=b.dataset.m;tabs();panel()};
+$('#secTabs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||G)return;sec=+b.dataset.s;tabs();panel()};
+function panel(){if(mode==='video'){const v=CFG.video;$('#panel').innerHTML=`<a href="${v.url}" target="_blank" rel="noopener"><button style="width:100%">▶ ${v.label} (${fmt(v.sec*1000)})</button></a><p class="note">Tap Start here, then play the video. Tap Stop when you finish; stopping before the end is logged as stopped early.</p>`;return}
+ const s=CFG.sections[sec];
+ if(G&&G.mv){const i=G.mv.i,n=s.moves.length;if(i>=n){$('#panel').innerHTML=`<div class="big done"><span class="lbl">All ${n} moves done</span><b>Tap Stop to save</b></div>`;return}
+  const m=s.moves[i];$('#panel').innerHTML=`<button class="big" id="nextB"><span class="lbl">${i+1} of ${n}</span><b>${m[0]}</b><span class="how">${m[1]}</span><span class="amt">${m[2]}</span><span class="tap">${i+1<n?'Tap anywhere here for the next move':'Tap here when done'}</span></button>`;
+  $('#nextB').onclick=nextMove;return}
+ $('#panel').innerHTML=`<p class="lbl" style="margin:0 0 6px">Tap Start, prop up your phone, and tap the big card to move on. Each move's time is logged.</p><ol class="moves">${s.moves.map(m=>`<li><span><b>${m[0]}</b><small>${m[1]} · ${m[2]}</small></span></li>`).join('')}</ol><p class="note">${CFG.note}</p>`}
+const hms=t=>{const d=new Date(t-6*3600e3),p=x=>String(x).padStart(2,'0');return p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds())};
+const SKIP=5; /* seconds: a move tapped past faster than this counts as skipped */
+function nextMove(){if(!G||!G.mv)return;const now=Date.now(),mv=G.mv;mv.t.push(now);mv.i++;panel()}
+let AC=null;function beep(){try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}try{if(!AC)return;[0,0.35,0.7].forEach(o=>{const g=AC.createGain(),x=AC.createOscillator();x.frequency.value=880;g.gain.setValueAtTime(0.3,AC.currentTime+o);g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+o+0.3);x.connect(g).connect(AC.destination);x.start(AC.currentTime+o);x.stop(AC.currentTime+o+0.3)})}catch(e){}}
+function start(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}G={t0:Date.now(),pausedMs:0,pAt:0,paused:false,sr:S.timer?S.timer*60000:null,up:false};if(mode==='routine')G.mv={i:0,t:[G.t0]};panel();tk=setInterval(tick,250);
+ $('#startB').disabled=true;$('#pauseB').disabled=$('#stopB').disabled=false;$('#pauseB').textContent='Pause'}
+const elOf=()=>Date.now()-G.t0-G.pausedMs-(G.paused?Date.now()-G.pAt:0);
+function tick(){if(!G||G.paused)return;const el=elOf();
+ if(G.sr===null){$('#clock').textContent=fmt(el);return}
+ const left=G.sr-el;if(left>0){$('#clock').textContent=fmt(left);return}
+ if(!G.up){G.up=true;beep()}$('#clock').textContent="Time's up · "+fmt(el)}
+function stop(){if(!G)return;clearInterval(tk);const el=elOf();G.el=el;const a=ed(G.t0),b=ed(Date.now()),min=Math.round(el/6000)/10;let res='',det='';
+ if(mode==='video'){const full=G.el>=CFG.video.sec*1000*0.95;res=full?'Finished video':'Stopped early';det='video '+fmt(G.el)+' of '+fmt(CFG.video.sec*1000)}
+ else{const s=CFG.sections[sec],mv=G.mv,end=Date.now(),T=[...mv.t];if(mv.i<s.moves.length)T.push(end);
+  const parts=[];let done=0,skip=0;s.moves.forEach((m,i)=>{if(i+1>=T.length){parts.push(m[0]+' not reached');return}
+   const sec=Math.round((T[i+1]-T[i])/1000),span=hms(T[i])+'-'+hms(T[i+1]);if(sec<SKIP){skip++;parts.push(m[0]+' skipped '+span+' ('+sec+'s)')}else{done++;parts.push(m[0]+' '+span+' ('+fmt(sec*1000)+')')}});
+  res=done+'/'+s.moves.length+' moves'+(skip?' ('+skip+' skipped)':'');det=(CFG.sections.length>1?s.name+': ':'')+'started '+hms(G.t0)+'; '+parts.join('; ')+'; stopped '+hms(end);G.taps=T.map(hms)}
+ S.log.push({date:a.d,page:CFG.page,start:a.t,end:b.t,min,mode:S.timer?'Countdown':'Start/Stop',timerSet:S.timer||'',result:res,details:det,notes:'',id:'posture-'+G.t0,taps:G.taps||[]});window.toSheet&&toSheet(S.log[S.log.length-1]);save();
+ G=null;$('#startB').disabled=false;$('#pauseB').disabled=$('#stopB').disabled=true;chips();panel();logV()}
+$('#startB').onclick=start;$('#stopB').onclick=stop;
+$('#pauseB').onclick=()=>{if(G.paused){G.pausedMs+=Date.now()-G.pAt;G.paused=false}else{G.pAt=Date.now();G.paused=true}$('#pauseB').textContent=G.paused?'Resume':'Pause'};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G)tick()});
+function logV(){const L=[...S.log].reverse().slice(0,10);$('#logT').innerHTML=L.length?`<table><tr><th>Date</th><th>Start</th><th>Min</th><th>Result</th></tr>${L.map(x=>`<tr><td>${x.date.slice(5)}</td><td>${x.start}</td><td>${x.min}</td><td>${x.result}</td></tr>`).join('')}</table>`:'<p class="lbl">No sessions yet.</p>'}
+$('#copyB').onclick=async()=>{const H=['Date','Page','Start','End','Active minutes','Mode','Timer set','Result','Details','Notes'],K=['date','page','start','end','min','mode','timerSet','result','details','notes'];
+ try{await navigator.clipboard.writeText([H.join('\t'),...S.log.map(x=>K.map(k=>x[k]).join('\t'))].join('\n'));$('#copyL').textContent='Copied'}catch(e){$('#copyL').textContent='Copy failed'}};
+chips();tabs();panel();logV();
+}
+</script>
+<script src="sync.js"></script>
+</body>
+</html>
