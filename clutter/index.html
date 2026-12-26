@@ -67,7 +67,6 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{pa
 
 <h2>Log</h2>
 <div id="logT"></div>
-<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button id="copyB">Copy for the sheet</button><span class="lbl" id="copyL"></span></div>
 <p class="lbl" id="syncL"></p>
 </div>
 
@@ -102,8 +101,6 @@ $('#stopB').onclick=()=>{if(!S.run)return;const now=Date.now(),a=ed(S.run.t0),b=
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickC()});
 function esc(x){return String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 function logV(){const L=[...S.log].reverse().slice(0,10);$('#logT').innerHTML=L.length?`<table><tr><th>Date</th><th>Start</th><th>Min</th><th>Result</th></tr>${L.map(x=>`<tr><td>${esc(x.date.slice(5))}</td><td>${esc(x.start)}</td><td>${esc(x.min)}</td><td>${esc(x.result)}</td></tr>`).join('')}</table>`:'<p class="lbl">No sessions yet.</p>'}
-$('#copyB').onclick=async()=>{const H=['Date','Page','Start','End','Active minutes','Mode','Timer set','Result','Details','Notes'],K=['date','page','start','end','min','mode','timerSet','result','details','notes'];
- try{await navigator.clipboard.writeText([H.join('\t'),...S.log.map(x=>K.map(k=>x[k]).join('\t'))].join('\n'));$('#copyL').textContent='Copied'}catch(e){$('#copyL').textContent='Copy failed'}};
 draw();
 }
 </script>

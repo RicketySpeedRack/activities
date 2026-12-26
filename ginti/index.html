@@ -92,7 +92,6 @@ table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}td,th{p
 <section id="log" class="hide">
 <div class="row"><h2 class="u" style="margin:0;font-size:24px">ریکارڈ</h2><button id="backB">واپس</button></div>
 <div id="logT"></div>
-<div class="row" style="margin-top:14px"><button id="copyB">شیٹ کے لیے کاپی</button><span class="lbl" id="copyL"></span></div>
 <p class="lbl" id="syncL"></p>
 </section>
 </div>
@@ -172,8 +171,6 @@ function end(){if(!G)return;clearInterval(tk);const now=Date.now(),a=ed(G.t0),b=
 function logV(){show('log');const L=[...S.log].reverse().slice(0,30);
  $('#logT').innerHTML=L.length?`<table><tr><th>تاریخ</th><th>وقت</th><th>منٹ</th><th>درست</th></tr>${L.map(x=>`<tr><td class="num">${ud(x.date.slice(5))}</td><td class="num">${ud(x.start)}</td><td class="num">${ud(x.min)}</td><td class="num">${ud(x.result)}</td></tr>`).join('')}</table>`:'<p class="lbl">ابھی کچھ نہیں۔</p>'}
 $('#logB').onclick=logV;$('#backB').onclick=home;
-$('#copyB').onclick=async()=>{const H=['Date','Page','Start','End','Active minutes','Mode','Timer set','Result','Details','Notes'],K=['date','page','start','end','min','mode','timerSet','result','details','notes'];
- const t=[H.join('\t'),...S.log.map(x=>K.map(k=>x[k]).join('\t'))].join('\n');try{await navigator.clipboard.writeText(t);$('#copyL').textContent='✓'}catch(e){$('#copyL').textContent='✗'}};
 home();
 }
 </script>
