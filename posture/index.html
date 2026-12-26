@@ -48,7 +48,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .moves input:checked+span{opacity:.55}
 .lbl{font-size:13px;color:var(--muted)}
 .note{font-size:13px;color:var(--muted);margin:10px 0 0}
-.big{display:flex;flex-direction:column;gap:10px;width:100%;min-height:58vh;justify-content:center;text-align:center;background:var(--panel);border:2px solid var(--acc);border-radius:22px;padding:24px 16px}
+.big{touch-action:pan-y;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;gap:10px;width:100%;min-height:58vh;justify-content:center;text-align:center;background:var(--panel);border:2px solid var(--acc);border-radius:22px;padding:24px 16px}
 .big b{font-size:40px;line-height:1.15}.big .how{font-size:22px;color:var(--muted)}.big .amt{font-size:26px;font-weight:700;color:var(--acc)}.big .tap{font-size:14px;color:var(--muted);margin-top:12px}.big .lbl{font-size:18px}
 .big.done b{font-size:30px}
 .moves li>span{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -110,15 +110,22 @@ $('#tabs').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||G)return;mode
 $('#secTabs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||G)return;sec=+b.dataset.s;tabs();panel()};
 function panel(){if(mode==='video'){const v=CFG.video;$('#panel').innerHTML=`<a href="${v.url}" target="_blank" rel="noopener"><button style="width:100%">▶ ${v.label} (${fmt(v.sec*1000)})</button></a><p class="note">Tap Start here, then play the video. Tap Stop when you finish; stopping before the end is logged as stopped early.</p>`;return}
  const s=CFG.sections[sec];
- if(G&&G.mv){const i=G.mv.i,n=s.moves.length;if(i>=n){$('#panel').innerHTML=`<div class="big done"><span class="lbl">All ${n} moves done</span><b>Tap Stop to save</b></div>`;return}
-  const m=s.moves[i];$('#panel').innerHTML=`<button class="big" id="nextB"><span class="lbl">${i+1} of ${n}</span><b>${m[0]}</b><span class="how">${m[1]}</span><span class="amt">${m[2]}</span><span class="tap">${i+1<n?'Tap anywhere here for the next move':'Tap here when done'}</span></button>`;
-  $('#nextB').onclick=nextMove;return}
- $('#panel').innerHTML=`<p class="lbl" style="margin:0 0 6px">Tap Start, prop up your phone, and tap the big card to move on. Each move's time is logged.</p><ol class="moves">${s.moves.map(m=>`<li><span><b>${m[0]}</b><small>${m[1]} · ${m[2]}</small></span></li>`).join('')}</ol><p class="note">${CFG.note}</p>`}
+ if(G&&G.mv){const i=G.mv.i,n=s.moves.length;if(i>=n){$('#panel').innerHTML=`<div class="big done" id="nextB"><span class="lbl">All ${n} moves done</span><b>Tap Stop to save</b><span class="tap">← swipe right to go back</span></div>`;swipeOn($('#nextB'));return}
+  const m=s.moves[i];$('#panel').innerHTML=`<div class="big" id="nextB" role="group" aria-label="Move ${i+1} of ${n}"><span class="lbl">${i+1} of ${n}</span><b>${m[0]}</b><span class="how">${m[1]}</span><span class="amt">${m[2]}</span><span class="tap">${i>0?'← swipe right to go back · ':''}swipe left ${i+1<n?'for the next move':'when done'} →</span></div>`;
+  swipeOn($('#nextB'));return}
+ $('#panel').innerHTML=`<p class="lbl" style="margin:0 0 6px">Tap Start, prop up your phone, and swipe left on the big card for the next move, or right to go back. Each move's time is logged.</p><ol class="moves">${s.moves.map(m=>`<li><span><b>${m[0]}</b><small>${m[1]} · ${m[2]}</small></span></li>`).join('')}</ol><p class="note">${CFG.note}</p>`}
 const hms=t=>{const d=new Date(t-6*3600e3),p=x=>String(x).padStart(2,'0');return p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds())};
-const SKIP=5; /* seconds: a move tapped past faster than this counts as skipped */
-function nextMove(){if(!G||!G.mv)return;const now=Date.now(),mv=G.mv;mv.t.push(now);mv.i++;panel()}
+const SKIP=5; /* seconds: a move with less total time than this counts as skipped */
+function go(d){if(!G||!G.mv)return;const n=CFG.sections[sec].moves.length,mv=G.mv,ni=Math.max(0,Math.min(n,mv.i+d));if(ni===mv.i)return;
+ const now=Date.now();if(mv.i<n)mv.v.push({i:mv.i,a:mv.at,b:now});mv.ev.push((d>0?'next ':'back ')+hms(now));mv.i=ni;mv.at=now;panel()}
+function swipeOn(el){let x0=null,y0=null;
+ el.addEventListener('touchstart',e=>{const t=e.changedTouches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+ el.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)},{passive:true});
+ el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;x0=e.clientX;y0=e.clientY});
+ el.addEventListener('pointerup',e=>{if(e.pointerType==='touch'||x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)})}
+document.addEventListener('keydown',e=>{if(!G||!G.mv)return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 let AC=null;function beep(){try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}try{if(!AC)return;[0,0.35,0.7].forEach(o=>{const g=AC.createGain(),x=AC.createOscillator();x.frequency.value=880;g.gain.setValueAtTime(0.3,AC.currentTime+o);g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+o+0.3);x.connect(g).connect(AC.destination);x.start(AC.currentTime+o);x.stop(AC.currentTime+o+0.3)})}catch(e){}}
-function start(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}G={t0:Date.now(),pausedMs:0,pAt:0,paused:false,sr:S.timer?S.timer*60000:null,up:false};if(mode==='routine')G.mv={i:0,t:[G.t0]};panel();tk=setInterval(tick,250);
+function start(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}G={t0:Date.now(),pausedMs:0,pAt:0,paused:false,sr:S.timer?S.timer*60000:null,up:false};if(mode==='routine')G.mv={i:0,at:G.t0,v:[],ev:[]};panel();tk=setInterval(tick,250);
  $('#startB').disabled=true;$('#pauseB').disabled=$('#stopB').disabled=false;$('#pauseB').textContent='Pause'}
 const elOf=()=>Date.now()-G.t0-G.pausedMs-(G.paused?Date.now()-G.pAt:0);
 function tick(){if(!G||G.paused)return;const el=elOf();
@@ -127,10 +134,10 @@ function tick(){if(!G||G.paused)return;const el=elOf();
  if(!G.up){G.up=true;beep()}$('#clock').textContent="Time's up · "+fmt(el)}
 function stop(){if(!G)return;clearInterval(tk);const el=elOf();G.el=el;const a=ed(G.t0),b=ed(Date.now()),min=Math.round(el/6000)/10;let res='',det='';
  if(mode==='video'){const full=G.el>=CFG.video.sec*1000*0.95;res=full?'Finished video':'Stopped early';det='video '+fmt(G.el)+' of '+fmt(CFG.video.sec*1000)}
- else{const s=CFG.sections[sec],mv=G.mv,end=Date.now(),T=[...mv.t];if(mv.i<s.moves.length)T.push(end);
-  const parts=[];let done=0,skip=0;s.moves.forEach((m,i)=>{if(i+1>=T.length){parts.push(m[0]+' not reached');return}
-   const sec=Math.round((T[i+1]-T[i])/1000),span=hms(T[i])+'-'+hms(T[i+1]);if(sec<SKIP){skip++;parts.push(m[0]+' skipped '+span+' ('+sec+'s)')}else{done++;parts.push(m[0]+' '+span+' ('+fmt(sec*1000)+')')}});
-  res=done+'/'+s.moves.length+' moves'+(skip?' ('+skip+' skipped)':'');det=(CFG.sections.length>1?s.name+': ':'')+'started '+hms(G.t0)+'; '+parts.join('; ')+'; stopped '+hms(end);G.taps=T.map(hms)}
+ else{const s=CFG.sections[sec],mv=G.mv,end=Date.now(),V=[...mv.v];if(mv.i<s.moves.length)V.push({i:mv.i,a:mv.at,b:end});
+  const parts=[];let done=0,skip=0;s.moves.forEach((m,i)=>{const vs=V.filter(x=>x.i===i);if(!vs.length){parts.push(m[0]+' not reached');return}
+   const tot=Math.round(vs.reduce((a,x)=>a+x.b-x.a,0)/1000),span=vs.map(x=>hms(x.a)+'-'+hms(x.b)).join(', ');if(tot<SKIP){skip++;parts.push(m[0]+' skipped '+span+' ('+tot+'s)')}else{done++;parts.push(m[0]+' '+span+' ('+fmt(tot*1000)+')')}});
+  res=done+'/'+s.moves.length+' moves'+(skip?' ('+skip+' skipped)':'');det=(CFG.sections.length>1?s.name+': ':'')+'started '+hms(G.t0)+'; '+parts.join('; ')+(mv.ev.some(x=>x.startsWith('back'))?'; swipes '+mv.ev.join(', '):'')+'; stopped '+hms(end);G.taps=[hms(G.t0),...mv.ev,'stop '+hms(end)]}
  S.log.push({date:a.d,page:CFG.page,start:a.t,end:b.t,min,mode:S.timer?'Countdown':'Start/Stop',timerSet:S.timer||'',result:res,details:det,notes:'',id:'posture-'+G.t0,taps:G.taps||[]});window.toSheet&&toSheet(S.log[S.log.length-1]);save();
  G=null;$('#startB').disabled=false;$('#pauseB').disabled=$('#stopB').disabled=true;chips();panel();logV()}
 $('#startB').onclick=start;$('#stopB').onclick=stop;
