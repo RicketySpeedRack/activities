@@ -1,8 +1,92 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Activities</title>
-<style>body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#f6f3ee;color:#1f1d1a;padding:20px}a{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #e4ded4;border-radius:16px;padding:12px;margin:10px 0;color:inherit;text-decoration:none;font-size:20px;max-width:480px}img{width:52px;height:52px;border-radius:12px}@media(prefers-color-scheme:dark){body{background:#171513;color:#f1ece4}a{background:#24211e;border-color:#3a3530}}</style></head>
-<body><h1>Activities</h1><p>Open a page, then use your browser's Add to Home Screen.</p>
-<a href="ginti/"><img src="ginti/icon-192.png" alt="">اردو گنتی</a>
-<a href="posture/"><img src="posture/icon-192.png" alt="">Posture</a>
-<a href="clutter/"><img src="clutter/icon-192.png" alt="">Clutter</a>
-<a href="tut/"><img src="tut/icon-192.png" alt="">TUT</a>
-</body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activities</title>
+<meta name="theme-color" content="#c2552d">
+<style>
+:root{--bg:#f6f3ee;--panel:#ffffff;--ink:#1f1d1a;--muted:#6b665e;--line:#e4ded4;--accent:#c2552d;--accent-soft:#f6e2d8;--teal:#2f7d74;--teal-soft:#dcefeb;--plum:#6b4c8a;--plum-soft:#ebe2f3;--gold:#b5841c;--gold-soft:#f5ead0}
+@media (prefers-color-scheme: dark){:root{--bg:#171513;--panel:#24211e;--ink:#f1ece4;--muted:#a39c91;--line:#3a3530;--accent:#e2774f;--accent-soft:#3d2a22;--teal:#5bb3a8;--teal-soft:#1f3532;--plum:#a888c7;--plum-soft:#30273b;--gold:#d9a93f;--gold-soft:#3a3120}}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.45;padding:20px 16px 40px}
+.wrap{max-width:520px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+.sub{font-size:14px;color:var(--muted);margin:0 0 14px}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;padding:8px 14px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.card{border-radius:16px;padding:14px 12px;min-height:110px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;transition:opacity .2s}
+.card .ic{font-size:24px;line-height:1}
+.card .ic img{width:34px;height:34px;border-radius:9px;display:block}
+.card .t{font-weight:600;font-size:15px}
+.card .m{font-size:12px;opacity:.85}
+.c1{background:var(--accent-soft);color:var(--accent)}
+.c2{background:var(--teal-soft);color:var(--teal)}
+.c3{background:var(--plum-soft);color:var(--plum)}
+.c4{background:var(--gold-soft);color:var(--gold)}
+.fade{opacity:.4}
+.soon{opacity:.35;filter:grayscale(1);pointer-events:none}
+.key{font-size:13px;color:var(--muted);margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>What feels right?</h1>
+<p class="sub">Pick a mood and how long you have. Cards that don't fit fade out. Grey ones are planned and not built yet.</p>
+<p class="lbl">Mood</p>
+<div class="chips" id="moods"></div>
+<p class="lbl">Time I have</p>
+<div class="chips" id="times"></div>
+<div class="grid" id="grid"></div>
+<p class="key">Open a page, then use your browser's Add to Home Screen to keep it on your phone.</p>
+</div>
+<script>
+(function(){
+var MOODS=['Energised','Curious','Calm','Tired','Restless'];
+var TIMES=[[2,'2 min'],[5,'5 min'],[15,'15 min'],[30,'30 min'],[60,'1 hr+']];
+/* [name, link or '' if not built, icon, min, max minutes, moods, note] */
+var A=[
+['Urdu ginti','ginti/','img:ginti/icon-192.png',2,15,['Curious','Calm','Restless'],'Tap game'],
+['Posture','posture/','img:posture/icon-192.png',2,10,['Tired','Calm','Restless','Energised'],'About 5 min'],
+['Clutter','clutter/','img:clutter/icon-192.png',5,60,['Energised','Restless','Calm'],'Photo cleanup'],
+['TUT','tut/','img:tut/icon-192.png',15,120,['Energised','Restless'],'Workouts'],
+['Mental math','','🧮',5,5,['Curious','Energised']],
+['French','','🇫🇷',5,20,['Curious','Calm']],
+['Urdu writing','','✍️',10,20,['Curious','Calm']],
+['Urdu ke sabak','','📒',10,30,['Curious','Calm']],
+['Ghazal','','🎶',10,30,['Calm','Tired','Curious']],
+['Salsa','','💃',10,30,['Energised','Restless']],
+['Bollywood hook steps','','🕺',10,30,['Energised','Restless']],
+['Meditation','','🧘',2,20,['Calm','Tired','Restless']],
+['Lymph','','🌿',5,15,['Tired','Calm']],
+['Keep notes cleanup','','🗂️',2,30,['Restless','Calm','Energised']],
+['Paperwork','','📄',15,60,['Energised','Restless']],
+['Instagram saves','','📌',10,60,['Tired','Calm','Restless']],
+['Draw','','✏️',10,30,['Curious','Calm']],
+['Right hand','','🖐️',5,15,['Curious','Calm']],
+['Handwriting','','🖋️',5,15,['Calm','Curious']],
+['Writing sprint','','📝',20,60,['Curious','Energised']]
+];
+var mood=null,time=null,$=function(s){return document.querySelector(s)};
+function chips(el,items,get,set){el.innerHTML=items.map(function(x){var v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return '<button class="chip" data-v="'+v+'" aria-pressed="'+(get()==v)+'">'+l+'</button>'}).join('');
+ el.onclick=function(e){var b=e.target.closest('.chip');if(!b)return;var v=b.dataset.v;set(get()==v?null:v);render()}}
+for(var i=A.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=A[i];A[i]=A[j];A[j]=t}
+A.sort(function(a,b){return (b[1]?1:0)-(a[1]?1:0)});
+function render(){
+ chips($('#moods'),MOODS,function(){return mood},function(v){mood=v});
+ chips($('#times'),TIMES,function(){return time},function(v){time=v});
+ $('#grid').innerHTML=A.map(function(a,k){var fit=(!mood||a[5].indexOf(mood)>=0)&&(!time||+time>=a[3]),
+  ic=a[2].indexOf('img:')===0?'<img src="'+a[2].slice(4)+'" alt="">':a[2],
+  meta=a[1]?(a[3]+'–'+a[4]+' min'+(a[6]?' · '+a[6]:'')):'Coming soon',
+  cls='card c'+(k%4+1)+(a[1]?'':' soon')+(fit?'':' fade'),
+  inner='<span class="ic">'+ic+'</span><div><div class="t">'+a[0]+'</div><div class="m">'+meta+'</div></div>';
+  return a[1]?'<a class="'+cls+'" href="'+a[1]+'">'+inner+'</a>':'<div class="'+cls+'" aria-disabled="true">'+inner+'</div>'}).join('')}
+render();
+})();
+</script>
+</body>
+</html>
