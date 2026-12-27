@@ -69,7 +69,8 @@ var A=[
 ['Draw','','✏️',10,30,['Curious','Calm']],
 ['Right hand','','🖐️',5,15,['Curious','Calm']],
 ['Handwriting','','🖋️',5,15,['Calm','Curious']],
-['Writing sprint','','📝',20,60,['Curious','Energised']]
+['Writing sprint','','📝',20,60,['Curious','Energised']],
+['Public speaking','','🎤',5,30,['Energised','Curious','Restless']]
 ];
 var mood=null,time=null,$=function(s){return document.querySelector(s)};
 function chips(el,items,get,set){el.innerHTML=items.map(function(x){var v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return '<button class="chip" data-v="'+v+'" aria-pressed="'+(get()==v)+'">'+l+'</button>'}).join('');
