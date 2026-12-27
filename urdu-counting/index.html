@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urdu counting</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#2f7d74">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Urdu counting">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap">
+<style>
+:root{--bg:#f6f3ee;--panel:#fff;--ink:#1f1d1a;--muted:#6b665e;--line:#e4ded4;--acc:#c2552d;--acc-soft:#f6e2d8;--ok:#2f7d74;--ok-soft:#dcefeb;--bad:#b3203f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#171513;--panel:#24211e;--ink:#f1ece4;--muted:#a39c91;--line:#3a3530;--acc:#e2774f;--acc-soft:#3d2a22;--ok:#5bb3a8;--ok-soft:#1f3532;--bad:#ff8c9e}}
+:root[data-theme="dark"]{--bg:#171513;--panel:#24211e;--ink:#f1ece4;--muted:#a39c91;--line:#3a3530;--acc:#e2774f;--acc-soft:#3d2a22;--ok:#5bb3a8;--ok-soft:#1f3532;--bad:#ff8c9e}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;padding:16px 16px 40px}
+.wrap{max-width:480px;margin:0 auto}
+.u{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif;line-height:2.1}
+.num{direction:ltr;unicode-bidi:isolate}.rom{display:block;font-family:system-ui,sans-serif;font-size:.55em;color:var(--muted);line-height:1.3}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:14px;min-height:46px;padding:6px 14px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1 style="margin:0 0 4px;font-size:30px">Urdu counting</h1>
+<p style="margin:0 0 14px;color:var(--muted)">Learn to count in Urdu. Start anywhere, and the next step comes up by itself. Sessions are saved on this phone only.</p>
+</header>
+
+<style>
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{display:block;width:100%;background:var(--acc);color:#fff;border-color:var(--acc);font-size:20px;min-height:56px;font-weight:700}
+.lbl{font-size:13px;color:var(--muted);margin:0}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.steps button{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left}
+.bar{height:6px;width:70px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+</style>
+<section id="home">
+<p class="lbl">Timer</p>
+<div class="chips" id="tchips">
+<button class="chip" data-t="0" aria-pressed="true">Start / Stop</button>
+<button class="chip" data-t="5" aria-pressed="false">5 min countdown</button>
+</div>
+<button class="go" id="startB">Start</button>
+<ol class="steps" id="steps"></ol>
+<div class="row" style="margin-top:18px"><button id="logB">History</button><span class="lbl" id="sumL"></span></div>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.clock{font-size:22px;font-weight:700}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;min-height:380px;position:relative;overflow:hidden}
+.rnd{height:5px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0 12px}.rnd i{display:block;height:100%;background:var(--acc)}
+.say{text-align:center;font-size:34px;margin:4px 0 8px}
+.sky{position:relative;height:300px}
+.bub{position:absolute;width:76px;height:76px;border-radius:50%;font-size:30px;display:grid;place-items:center;padding:0;animation:bob 3.5s ease-in-out infinite;background:var(--acc-soft);border:2px solid var(--line)}
+.bub.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.bub.no{border-color:var(--bad);opacity:.5}
+@keyframes bob{50%{transform:translateY(-12px)}}
+@media (prefers-reduced-motion: reduce){.bub{animation:none}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid div{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:2px 4px}
+.grid .num{font-size:24px}
+.card{text-align:center;padding:30px 10px}
+.card .num{font-size:72px;display:block}
+.card .u{font-size:34px;min-height:76px}
+.ctl{display:flex;gap:8px;margin-top:12px}.ctl button{flex:1}
+.mark{display:flex;gap:10px;justify-content:center;margin-top:10px}.mark button{width:90px;font-size:22px}
+</style>
+<section id="run" class="hide">
+<div class="top"><span class="clock num" id="clock">5:00</span><span id="stepL"></span></div>
+<div class="stage"><div class="rnd"><i id="rbar" style="width:100%"></i></div><div id="view"></div></div>
+<div class="ctl"><button id="pauseB">Pause</button><button id="stopB" style="color:var(--bad)">Stop</button></div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:400;font-size:13px}
+</style>
+<section id="log" class="hide">
+<div class="row"><h2 style="margin:0;font-size:24px">History</h2><button id="backB">Back</button></div>
+<div id="logT"></div>
+</section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const ud=n=>String(n);
+const W='صفر ایک دو تین چار پانچ چھ سات آٹھ نو دس گیارہ بارہ تیرہ چودہ پندرہ سولہ سترہ اٹھارہ انیس بیس اکیس بائیس تئیس چوبیس پچیس چھبیس ستائیس اٹھائیس انتیس تیس اکتیس بتیس تینتیس چونتیس پینتیس چھتیس سینتیس اڑتیس انتالیس چالیس اکتالیس بیالیس تینتالیس چوالیس پینتالیس چھیالیس سینتالیس اڑتالیس انچاس پچاس اکیاون باون ترپن چون پچپن چھپن ستاون اٹھاون انسٹھ ساٹھ اکسٹھ باسٹھ ترسٹھ چونسٹھ پینسٹھ چھیاسٹھ سڑسٹھ اڑسٹھ انہتر ستر اکہتر بہتر تہتر چوہتر پچہتر چھہتر ستتر اٹھہتر اناسی اسی اکیاسی بیاسی تراسی چوراسی پچاسی چھیاسی ستاسی اٹھاسی نواسی نوے اکانوے بانوے ترانوے چورانوے پچانوے چھیانوے ستانوے اٹھانوے ننانوے سو'.split(' ');
+/* Settings that are still proposals: easy to change here */
+const CFG={round:60000,fastMs:1000,inARow:3,learnedToKnow:8,presets:[5]};
+const STEPS=[{a:0,b:30,warm:1},{a:31,b:40,known:1}];for(let a=41;a<=91;a+=10)STEPS.push({a,b:a+9});
+const R='sifr ek do teen chaar paanch chhe saat aath nau das gyaara baara tera chauda pandra sola satra athaara unnees bees ikkees baaees teyees chaubees pachchees chhabbees sattaees athaaees untees tees ikattees battees taintees chauntees paintees chhattees saintees artees untaalees chaalees iktaalees bayaalees taintaalees chavaalees paintaalees chhiyaalees saintaalees artaalees unchaas pachaas ikyaavan baavan tirpan chavan pachpan chhappan sattaavan athaavan unsath saath iksath baasath tirsath chaunsath painsath chhiyaasath sarsath arsath unhattar sattar ikhattar bahattar tihattar chauhattar pachhattar chhihattar sathattar athhattar unaasi assi ikyaasi bayaasi tiraasi chauraasi pachaasi chhiyaasi sattaasi athaasi navaasi nabbe ikyaanve baanve tiraanve chauraanve pachaanve chhiyaanve sattaanve athaanve ninyaanve sau'.split(' ');
+const uw=k=>`${W[k]}<span class="rom">${R[k]}</span>`;
+const KEY='urdu-counting-1';
+let S={n:{},log:[],timer:0,v2:1},ref=null;
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.n)S=v}catch(e){}
+const v2=()=>{if(!S.v2){S.timer=0;S.v2=1}};v2();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* Edmonton time: UTC-6 all year */
+const ed=t=>{const d=new Date(t-6*3600e3),p=x=>String(x).padStart(2,'0');return{d:d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate()),t:p(d.getUTCHours())+':'+p(d.getUTCMinutes())}};
+const N=k=>S.n[k]||(S.n[k]={s:0,st:0,m:0});
+const range=st=>{const r=[];for(let i=st.a;i<=st.b;i++)r.push(i);return r};
+const learnedIn=st=>range(st).filter(k=>N(k).s===2).length;
+const known=st=>st.warm||st.known||learnedIn(st)>=CFG.learnedToKnow;
+const label=st=>st.warm?`<span class="num">${ud(st.a)}</span> to <span class="num">${ud(st.b)}</span> warm-up`:`<span class="num">${ud(st.a)}</span> to <span class="num">${ud(st.b)}</span>`;
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const show=id=>{for(const s of['home','run','log'])$('#'+s).classList.toggle('hide',s!==id);scrollTo(0,0)};
+
+function home(){show('home');
+ document.querySelectorAll('#tchips .chip').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.t===S.timer)));
+ $('#steps').innerHTML=STEPS.map((st,i)=>{const r=range(st),L=learnedIn(st);return`<li><button data-i="${i}"><span>${label(st)}</span><span class="bar" title=""><i style="width:${L/r.length*100}%"></i></span></button></li>`}).join('');
+ const td=S.log.filter(x=>x.date===ed(Date.now()).d);$('#sumL').innerHTML=td.length?`Today: ${Math.round(td.reduce((a,x)=>a+x.min,0)*10)/10} min`:'';}
+$('#tchips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.timer=+b.dataset.t;save();home()};
+$('#steps').onclick=e=>{const b=e.target.closest('[data-i]');if(b)start(+b.dataset.i)};
+$('#startB').onclick=()=>start(0);
+
+let G=null,tk=null,last=0,Q=null;
+let AC=null;function beep(){try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}try{if(!AC)return;[0,0.35,0.7].forEach(o=>{const g=AC.createGain(),x=AC.createOscillator();x.frequency.value=880;g.gain.setValueAtTime(0.3,AC.currentTime+o);g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+o+0.3);x.connect(g).connect(AC.destination);x.start(AC.currentTime+o);x.stop(AC.currentTime+o+0.3)})}catch(e){}}
+function start(i){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}G={up:false,i,ri:0,rounds:[],sr:S.timer?S.timer*60000:null,rr:0,el:0,paused:false,t0:Date.now(),right:0,total:0,fresh:[],miss:new Set(),done:[]};
+ setStep();show('run');last=performance.now();clearInterval(tk);tk=setInterval(tick,100);$('#pauseB').textContent='Pause'}
+function setStep(){const st=STEPS[G.i];G.rounds=known(st)?['game']:['list','flash','game'];G.ri=0;G.done.push(st.a+'-'+st.b);$('#stepL').innerHTML=label(st);round()}
+function round(){G.rr=CFG.round;const t=G.rounds[G.ri];t==='list'?list():t==='flash'?flash():game()}
+function tick(){const now=performance.now(),dt=now-last;last=now;if(G.paused)return;
+ G.el+=dt;G.rr-=dt;if(G.sr!==null)G.sr-=dt;
+ const over=G.sr!==null&&G.sr<=0,c=G.sr!==null&&!over?G.sr:G.el,s=Math.ceil(c/1000);$('#clock').textContent=(over?"Time's up · ":'')+ud(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));
+ $('#rbar').style.width=Math.max(0,G.rr/CFG.round*100)+'%';
+ if(G.sr!==null&&G.sr<=0&&!G.up){G.up=true;beep()}
+ if(G.rr<=0){G.ri++;if(G.ri<G.rounds.length)return round();G.i++;if(G.i>=STEPS.length)return end();setStep()}}
+$('#pauseB').onclick=()=>{G.paused=!G.paused;$('#pauseB').textContent=G.paused?'Resume':'Pause';if(!G.paused&&Q)Q.t0=performance.now()};
+$('#stopB').onclick=()=>end();
+
+function list(){Q=null;const st=STEPS[G.i];$('#view').innerHTML=`<div class="grid">${range(st).map(k=>`<div><span class="num">${ud(k)}</span><span class="u" style="text-align:right">${uw(k)}</span></div>`).join('')}</div>`}
+function flash(){const st=STEPS[G.i];const k=shuf(range(st))[0];Q=null;if(N(k).s===0)N(k).s=1;
+ $('#view').innerHTML=`<div class="card"><span class="num">${ud(k)}</span><div class="u" id="fw"></div><button id="rev">Show</button><div class="mark hide" id="fm"><button data-v="1" style="color:var(--ok)">✓</button><button data-v="0" style="color:var(--bad)">✗</button></div></div>`;
+ $('#rev').onclick=()=>{$('#fw').innerHTML=uw(k);$('#rev').classList.add('hide');$('#fm').classList.remove('hide')};
+ $('#fm').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;G.total++;if(b.dataset.v==='1')G.right++;else G.miss.add(k);save();flash()}}
+function game(){const st=STEPS[G.i],r=range(st);
+ const pool=shuf(r).sort((x,y)=>(N(x).s===2)-(N(y).s===2));const k=pool[0];
+ const opts=shuf([k,...shuf(r.filter(x=>x!==k)).slice(0,5)]);
+ Q={k,t0:performance.now(),lock:false};
+ const slots=[[8,10],[38,4],[68,12],[14,52],[46,60],[74,48]];
+ $('#view').innerHTML=`<div class="say u">${uw(k)}</div><div class="sky">${opts.map((o,i)=>`<button class="bub num" data-k="${o}" style="left:${slots[i][0]+Math.random()*4}%;top:${slots[i][1]+Math.random()*6}%;animation-delay:${i*.4}s">${ud(o)}</button>`).join('')}</div>`;
+ $('#view .sky').onclick=e=>{const b=e.target.closest('.bub');if(!b||Q.lock||G.paused)return;const ms=performance.now()-Q.t0,ok=+b.dataset.k===k,n=N(k);G.total++;
+  if(ok){G.right++;b.classList.add('ok');if(ms<=CFG.fastMs){n.st++;n.m=0;if(n.st>=CFG.inARow&&n.s!==2){n.s=2;G.fresh.push(k)}}else{n.st=0;if(n.s===2&&++n.m>=2){n.s=1;n.m=0}}}
+  else{b.classList.add('no');n.st=0;G.miss.add(k);if(n.s===2&&++n.m>=2){n.s=1;n.m=0}if(n.s===0)n.s=1}
+  Q.lock=true;save();setTimeout(()=>{if(G&&G.rounds[G.ri]==='game')game()},ok?350:700)}}
+
+function end(){if(!G)return;clearInterval(tk);const now=Date.now(),a=ed(G.t0),b=ed(now),min=Math.round(G.el/60000*10)/10;
+ S.log.push({date:a.d,page:'Urdu counting',start:a.t,end:b.t,min,mode:S.timer?'Countdown':'Start/Stop',timerSet:S.timer||'',result:G.total?G.right+'/'+G.total:'',details:'steps '+[...new Set(G.done)].join(' ')+(G.fresh.length?'; learned '+G.fresh.join(' '):'')+(G.miss.size?'; missed '+[...G.miss].join(' '):''),notes:''});
+ save();const g=G;G=null;Q=null;
+ $('#view').innerHTML=`<div class="card"><div style="font-size:28px;font-weight:700">Shabash! Well done</div><p>${g.right}/${g.total} correct</p>${g.fresh.length?`<p>Newly learned: ${g.fresh.join(', ')}</p>`:''}<button id="homeB">Back</button></div>`;
+ $('#homeB').onclick=home;$('#rbar').style.width='0'}
+
+function logV(){show('log');const L=[...S.log].reverse().slice(0,30);
+ $('#logT').innerHTML=L.length?`<table><tr><th>Date</th><th>Time</th><th>Min</th><th>Correct</th></tr>${L.map(x=>`<tr><td class="num">${ud(x.date.slice(5))}</td><td class="num">${ud(x.start)}</td><td class="num">${ud(x.min)}</td><td class="num">${ud(x.result)}</td></tr>`).join('')}</table>`:'<p class="lbl">No sessions yet.</p>'}
+$('#logB').onclick=logV;$('#backB').onclick=home;
+home();
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
