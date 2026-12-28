@@ -26,7 +26,7 @@
        if(j&&j.ok){var sent={};rows.forEach(function(x){sent[x.id]=1});put(get().filter(function(x){return !sent[x.id]}))}
        else if(j&&j.added===-1){bad=true}})
      .catch(function(){}).then(function(){busy=false;show()})}
-  window.toSheet=function(row){if(!row)return;if(!row.id)row.id=(row.page||'row')+'-'+row.date+'-'+row.start+'-'+Math.random().toString(36).slice(2,8);
+  window.toSheet=function(row){if(!row)return;/* a bare score like 9/10 would turn into a date in Sheets */if(/^\s*\d+\s*\/\s*\d+\s*$/.test(String(row.result||'')))row.result=String(row.result).replace(/\s*\/\s*/,' of ').trim();if(!row.id)row.id=(row.page||'row')+'-'+row.date+'-'+row.start+'-'+Math.random().toString(36).slice(2,8);
     var a=get();if(!a.some(function(x){return x.id===row.id}))a.push(row);put(a);flush()};
   window.addEventListener('online',flush);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)flush()});
