@@ -52,6 +52,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <button class="chip" data-t="5" aria-pressed="false"><span class="num">۵</span> منٹ الٹی گنتی</button>
 </div>
 <button class="go" id="startB">شروع</button>
+<button id="quizB" style="width:100%;margin-top:8px;font-size:18px">سوال جواب</button>
 <ol class="steps" id="steps">
 <li><button><span><span class="num">۰</span> سے <span class="num">۳۰</span> وارم اپ</span></button></li>
 <li><button><span><span class="num">۳۱</span> سے <span class="num">۴۰</span></span></button></li>
@@ -129,26 +130,39 @@ function home(){show('home');
  const td=S.log.filter(x=>x.date===ed(Date.now()).d);$('#sumL').innerHTML=td.length?`آج <span class="num">${ud(td.reduce((a,x)=>a+x.min,0))}</span> منٹ`:'';}
 $('#tchips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.timer=+b.dataset.t;save();home()};
 $('#steps').onclick=e=>{const b=e.target.closest('[data-i]');if(b)start(+b.dataset.i)};
-$('#startB').onclick=()=>start(0);
+$('#startB').onclick=()=>start(0);$('#quizB').onclick=()=>start(0,true);
 
 let G=null,tk=null,last=0,Q=null;
 /* Your voice: clips/001.mp3 to clips/100.mp3, file number = number spoken. A missing file just stays silent. */
 const AU={};function say(k,cb){let done=false;const fin=()=>{if(done)return;done=true;cb&&cb()};const n=String(k).padStart(3,'0');let a=AU[k];if(!a){a=new Audio('clips/'+n+'.mp3');a.preload='auto';AU[k]=a}if(a.error){fin();return}a.onended=fin;a.onerror=fin;try{a.currentTime=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(fin);setTimeout(fin,4000)}
 let AC=null;function beep(){try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}try{if(!AC)return;[0,0.35,0.7].forEach(o=>{const g=AC.createGain(),x=AC.createOscillator();x.frequency.value=880;g.gain.setValueAtTime(0.3,AC.currentTime+o);g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+o+0.3);x.connect(g).connect(AC.destination);x.start(AC.currentTime+o);x.stop(AC.currentTime+o+0.3)})}catch(e){}}
-function start(i){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}G={up:false,i,ri:0,rounds:[],sr:S.timer?S.timer*60000:null,rr:0,el:0,paused:false,t0:Date.now(),right:0,total:0,fresh:[],miss:new Set(),done:[]};
+function start(i,qz){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}G={quiz:!!qz,up:false,i,ri:0,rounds:[],sr:S.timer?S.timer*60000:null,rr:0,el:0,paused:false,t0:Date.now(),right:0,total:0,fresh:[],miss:new Set(),done:[]};
  setStep();show('run');last=performance.now();clearInterval(tk);tk=setInterval(tick,100);$('#pauseB').textContent='وقفہ'}
-function setStep(){const st=STEPS[G.i];G.rounds=known(st)?['game']:['list','flash','game'];G.ri=0;G.done.push(st.a+'-'+st.b);$('#stepL').innerHTML=label(st);round()}
-function round(){G.rr=CFG.round;const t=G.rounds[G.ri];t==='list'?list():t==='flash'?flash():game()}
+function setStep(){if(G.quiz){G.rounds=['quiz'];G.ri=0;G.done.push('quiz');$('#stepL').textContent='سوال جواب';return round()}const st=STEPS[G.i];G.rounds=known(st)?['game']:['list','flash','game'];G.ri=0;G.done.push(st.a+'-'+st.b);$('#stepL').innerHTML=label(st);round()}
+function round(){G.rr=CFG.round;const t=G.rounds[G.ri];t==='list'?list():t==='flash'?flash():t==='quiz'?quiz():game()}
 function tick(){const now=performance.now(),dt=now-last;last=now;if(G.paused)return;
  G.el+=dt;G.rr-=dt;if(G.sr!==null)G.sr-=dt;
  const over=G.sr!==null&&G.sr<=0,c=G.sr!==null&&!over?G.sr:G.el,s=Math.ceil(c/1000);$('#clock').textContent=(over?'وقت ختم · ':'')+ud(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));
  $('#rbar').style.width=Math.max(0,G.rr/CFG.round*100)+'%';
  if(G.sr!==null&&G.sr<=0&&!G.up){G.up=true;beep()}
+ if(G.rr<=0&&G.quiz){G.rr=CFG.round;return}
  if(G.rr<=0){G.ri++;if(G.ri<G.rounds.length)return round();G.i++;if(G.i>=STEPS.length)return end();setStep()}}
 $('#pauseB').onclick=()=>{G.paused=!G.paused;$('#pauseB').textContent=G.paused?'جاری':'وقفہ';if(!G.paused&&Q&&Q.t0)Q.t0=performance.now()};
 $('#stopB').onclick=()=>end();
 
 function list(){Q=null;const st=STEPS[G.i];$('#view').innerHTML=`<div class="grid">${range(st).map(k=>`<div><span class="num">${ud(k)}</span><span class="u">${W[k]}</span></div>`).join('')}</div>`}
+/* Quiz: 4 choices from numbers you've seen. Three kinds, mixed at random: numeral to word, word to numeral, your voice to numeral. */
+function quiz(){Q=null;let pool=[];for(let k=0;k<=100;k++)if(k<=30||N(k).s>=1)pool.push(k);
+ const k=shuf(pool)[0],near=shuf(pool.filter(x=>x!==k&&Math.abs(x-k)<=10)),rest=shuf(pool.filter(x=>x!==k&&Math.abs(x-k)>10));
+ const opts=shuf([k,...near.concat(rest).slice(0,3)]);
+ const kinds=[0,1];if(!(AU[k]&&AU[k].error)&&k>=1)kinds.push(2);const dir=kinds[Math.random()*kinds.length|0];
+ const ask=dir===0?`<span class="num">${ud(k)}</span>`:dir===1?`<div class="u" style="font-size:40px">${W[k]}</div>`:`<button id="replay" style="font-size:40px;min-height:80px;width:120px">🔊</button>`;
+ $('#view').innerHTML=`<div class="card">${ask}<div class="qopts" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px">${opts.map(o=>`<button class="bub ${dir===0?'u':'num'}" data-k="${o}" style="position:static;width:100%;height:auto;min-height:64px;border-radius:14px;animation:none;font-size:${dir===0?'26px':'32px'}">${dir===0?W[o]:ud(o)}</button>`).join('')}</div></div>`;
+ const q={k,lock:false};Q=q;
+ if(dir===2){const r=()=>say(k);$('#replay').onclick=r;r()}
+ $('#view .qopts').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b||q.lock||G.paused)return;q.lock=true;const ok=+b.dataset.k===k,n=N(k);G.total++;
+  if(ok){G.right++;b.classList.add('ok')}else{b.classList.add('no');G.miss.add(k);n.st=0;const c=$(`#view .qopts [data-k="${k}"]`);c&&c.classList.add('ok')}
+  save();if(dir!==2)say(k);setTimeout(()=>{if(G&&G.rounds[G.ri]==='quiz')quiz()},ok?700:1500)}}
 function flash(){const st=STEPS[G.i];const k=shuf(range(st))[0];Q=null;if(N(k).s===0)N(k).s=1;
  $('#view').innerHTML=`<div class="card"><span class="num">${ud(k)}</span><div class="u" id="fw"></div><button id="rev">دیکھیں</button><div class="mark hide" id="fm"><button data-v="1" style="color:var(--ok)">✓</button><button data-v="0" style="color:var(--bad)">✗</button></div></div>`;
  $('#rev').onclick=()=>{$('#fw').textContent=W[k];say(k);$('#rev').classList.add('hide');$('#fm').classList.remove('hide')};
