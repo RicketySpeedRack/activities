@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>French vocabulary balloon</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#2340d6"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="French">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdfb,#22112d);--ink:light-dark(#2a1233,#fbeef3);--soft:light-dark(#6d5575,#cdb3d3);--line:light-dark(#e6d8e4,#4d3559);--field:light-dark(#f8eef3,#321c40);--main:light-dark(#2340d6,#93a5ff);--on:light-dark(#fff,#1a0d2b);--ok:light-dark(#0b6b4a,#74e0b2);--no:light-dark(#b3203f,#ff9dae);--s1:light-dark(#f2697a,#4a1f63);--s2:light-dark(#ffcf8f,#e8687a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Lilita One",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:36px}h2{font-size:30px;overflow-wrap:anywhere}p{margin:0}
+button,input,select{font:inherit;color:inherit;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);padding:8px 14px;max-width:100%}
+input,select{width:100%}button{cursor:pointer;font-weight:600}
+button.go{background:var(--main);color:var(--on);border-color:var(--main);font-size:18px;width:100%;min-height:54px}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+[hidden]{display:none!important}.soft{color:var(--soft);font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{min-height:100%;display:grid;grid-template-rows:clamp(210px,36vh,340px) 1fr}
+#scene{position:relative;overflow:hidden;background:linear-gradient(var(--s1),var(--s2))}
+#scene svg{position:absolute;inset:0;width:100%;height:100%}
+.lay{transition:transform .9s cubic-bezier(.3,1.3,.5,1),opacity .9s}
+#bob{animation:bob 4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
+#alt{position:absolute;left:16px;top:14px;color:#fff;background:#2a1233;border-radius:10px;padding:4px 12px;font-weight:700;font-variant-numeric:tabular-nums}
+#panel{padding:20px max(16px,5vw) 28px;width:100%;max-width:640px;margin:0 auto;align-self:start;display:grid;gap:16px}
+#panel section{display:grid;gap:14px}
+@media(max-width:859px){#app:has(#play:not([hidden])){grid-template-rows:clamp(150px,24vh,240px) 1fr}}
+@media(min-width:860px){#app{grid-template:1fr/1fr 1fr;height:100%}#panel{align-self:center;max-height:100vh;overflow-y:auto}}
+</style>
+<main id="app">
+<div id="scene"><svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A cat in a hot-air balloon over French countryside">
+<defs><linearGradient id="env" x1="0" x2="1"><stop stop-color="#4a68ff"/><stop offset="1" stop-color="#1a2fa8"/></linearGradient><clipPath id="ec"><path d="M200 38c-46 0-74 32-74 70 0 40 38 62 52 92h44c14-30 52-52 52-92 0-38-28-70-74-70z"/></clipPath></defs>
+<g class="lay" id="stars" fill="#fff" opacity="0"><circle cx="50" cy="50" r="2"/><circle cx="96" cy="110" r="1.5"/><circle cx="310" cy="46" r="2"/><circle cx="352" cy="130" r="1.6"/><circle cx="30" cy="180" r="1.6"/><circle cx="372" cy="70" r="1.4"/><circle cx="120" cy="30" r="1.4"/><path d="M345 172a22 22 0 1 0 24 30 18 18 0 0 1-24-30z" fill="#fff2cf"/></g>
+<g class="lay" data-k="5"><circle cx="318" cy="150" r="34" fill="#fff0c4"/><path d="M-40 262 40 170l36 40 44-62 60 82 50-54 62 70 50-48 98 90v300H-40z" fill="#c9527f"/><path d="M40 170l36 40-22 4-14-14-20 12zM120 148l34 46-22-8-14 14-16-22z" fill="#ffe3dc"/></g>
+<g class="lay" data-k="-14" id="cl" fill="#fff" opacity=".92"><path d="M20-40h74a14 14 0 0 0-10-26 22 22 0 0 0-42-6 17 17 0 0 0-22 32z"/><path d="M290-90h84a15 15 0 0 0-12-28 24 24 0 0 0-44-6 19 19 0 0 0-28 34z"/></g>
+<g class="lay" data-k="13"><path d="M-40 268c70-44 130-26 190-12s150-34 290 0v300H-40z" fill="#7c2f6b"/><g fill="#ffe6cf"><path d="M286 218h56v34h-56z"/><path d="M278 210h16v42h-16zM334 210h16v42h-16z"/><path d="M306 206h16v20h-16z"/></g><path d="M274 210l12-26 12 26zM330 210l12-26 12 26zM302 206l12-28 12 28z" fill="#2340d6"/><path d="M308 252v-12a6 6 0 0 1 12 0v12z" fill="#7c2f6b"/></g>
+<g class="lay" data-k="24"><path d="M-40 300c90-34 180-8 260-6s130-22 220-8v300H-40z" fill="#4a1b4f"/><g stroke="#e88a5a" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" fill="none"><path d="M-20 318c80-26 160-8 240-6M-20 332c80-24 160-8 240-6M230 318c60-6 110-16 190-8M230 332c60-6 110-16 190-8"/></g></g>
+<g class="lay" id="bal"><g id="bob"><g clip-path="url(#ec)"><path d="M110 30h180v180H110z" fill="url(#env)"/><path d="M200 38c-30 20-32 110-14 162h28c18-52 16-142-14-162z" fill="#ffd34d"/><path d="M120 104q80 30 160 0v18q-80 30-160 0z" fill="#fff6ea"/><path d="M236 34c40 40 24 120-14 170h70V34z" fill="#2a1233" opacity=".18"/></g>
+<path d="M180 200l6 28M220 200l-6 28" stroke="#2a1233" stroke-width="2"/>
+<g><path d="M188 214l2-12 8 6h6l8-6 2 12a13 12 0 1 1-26 0z" fill="#2a1233"/><g id="eyes" fill="#ffd34d"><circle cx="196" cy="215" r="2.4"/><circle cx="206" cy="215" r="2.4"/></g><path d="M189 204q12-9 24 0l-2 3h-20z" fill="#e4264b"/></g>
+<path d="M182 226h38l-4 24h-30z" fill="#c97a3d"/><path d="M182 226h38l-1 6h-36z" fill="#8a4a22"/><path d="M208 232h11l-3 18h-8z" fill="#8a4a22" opacity=".5"/></g></g>
+</svg><div id="alt" hidden></div></div>
+<div id="panel" aria-live="polite">
+<style>
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 130px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats b{display:block;font:400 30px/1.1 "Lilita One",sans-serif;color:var(--main)}
+label{display:grid;gap:4px;font-size:15px;color:var(--soft)}label>*{color:var(--ink);font-size:16px}
+.opts{display:grid;gap:10px}.opts button{text-align:left;font-size:17px;min-height:52px}
+.opts .ok{background:var(--ok);color:var(--bg);border-color:var(--ok)}.opts .no{border-color:var(--no);color:var(--no);text-decoration:line-through}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--main);transition:width .4s}
+.fb{background:var(--field);border-radius:14px;padding:14px;display:grid;gap:4px}.fb .y{color:var(--ok);font-weight:700}.fb .n{color:var(--no);font-weight:700}
+.acc{display:flex;flex-wrap:wrap;gap:6px}.acc button{flex:1 0 44px;padding:4px}
+.list{display:grid;margin:0;padding:0;list-style:none}.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}.pip{display:flex;gap:3px}.pip i{width:9px;height:9px;border-radius:50%;background:var(--line)}.pip .f{background:var(--main)}
+.txt{background:none;border:0;color:var(--main);padding:8px 0;flex:0 0 auto;text-decoration:underline;text-underline-offset:3px}
+</style>
+<div id="tbar" style="display:grid;gap:8px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px">
+<div class="row" style="flex-wrap:nowrap"><b id="tclk" style="font:400 30px/1 'Lilita One',sans-serif;color:var(--main);flex:0 0 auto;font-variant-numeric:tabular-nums">0:00</b><button id="tgo" style="flex:1">Start</button><button id="tpa" style="flex:1" disabled>Pause</button><button id="tst" style="flex:1" disabled>Stop</button></div>
+<div class="row" id="tchips" style="gap:6px"><button data-t="0" class="txt" style="text-decoration:none;font-weight:700">Start/Stop</button><button data-t="5" class="txt">5 min</button><button data-t="10" class="txt">10 min</button><button data-t="15" class="txt">15 min</button></div>
+<p class="soft" id="syncL" style="margin:0"></p></div>
+<section id="home"><h1>French vocabulary balloon</h1><p id="intro" class="soft"></p><div id="stats" class="stats"></div><button class="go" id="fly"></button>
+<div class="row" id="set"><label>Theme<select id="theme"></select></label><label>Level<select id="lvl"></select></label></div><div class="row"><button id="toWords">My words</button><button id="recheck">Redo level check</button></div></section>
+<section id="play" hidden></section>
+<section id="words" hidden><div class="row"><h2>My words</h2><button class="txt" id="back">Back</button></div>
+<details><summary style="min-height:44px;cursor:pointer;font-weight:600;padding-top:8px">Add a word of your own</summary><form id="add" style="display:grid;gap:10px;margin-top:8px"><label>French, without le or la<input id="afr" required maxlength="60" autocomplete="off" autocapitalize="off" lang="fr"></label><label>English<input id="aen" required maxlength="80" autocomplete="off" autocapitalize="off"></label><label>Kind<select id="ak"><option value="m">Masculine noun</option><option value="f">Feminine noun</option><option value="v">Verb</option><option value="a">Adjective</option><option value="x">Phrase or other</option></select></label><button>Add word</button><p id="amsg" class="soft" role="status"></p></form></details>
+<label>Search<input id="find" type="search" autocomplete="off"></label><ul class="list" id="wl"></ul></section>
+</div></main>
+<script id="data" type="text/plain">
+famille|f|family|1|day|Ma famille habite loin.|My family lives far away.
+ami|m|friend|1|day|C'est un vieil ami.|He's an old friend.
+semaine|f|week|1|day|On se voit la semaine prochaine.|See you next week.
+argent|m|money|1|day|Je n'ai pas d'argent sur moi.|I have no money on me.
+dormir|v|to sleep|1|day|Le chat aime dormir au soleil.|The cat likes to sleep in the sun.
+chercher|v|to look for|1|day|Je cherche mes clés.|I'm looking for my keys.
+fatigué|a|tired|1|day|Il est fatigué ce soir.|He's tired tonight.
+toujours|x|always|1|day|Elle est toujours à l'heure.|She's always on time.
+quotidien|a|daily|2|day|C'est mon trajet quotidien.|It's my daily commute.
+oublier|v|to forget|2|day|N'oublie pas ton manteau.|Don't forget your coat.
+rêve|m|dream|2|day|J'ai fait un rêve étrange.|I had a strange dream.
+santé|f|health|2|day|La santé passe avant tout.|Health comes first.
+essayer|v|to try|2|day|Je vais essayer demain.|I'll try tomorrow.
+plutôt|x|rather|2|day|Il fait plutôt froid.|It's rather cold.
+drôle|a|funny|2|day|Ce film est très drôle.|This film is very funny.
+se souvenir|v|to remember|2|day|Je veux me souvenir de ce jour.|I want to remember this day.
+se débrouiller|v|to manage, get by|3|day|Je me débrouille en français.|I get by in French.
+déçu|a|disappointed|3|day|Il est déçu du résultat.|He's disappointed with the result.
+fierté|f|pride|3|day|Elle parle de son fils avec fierté.|She speaks of her son with pride.
+pourtant|x|yet, however|3|day|Il est tard, pourtant il fait clair.|It's late, yet it's light out.
+s'habituer|v|to get used to|3|day|On finit par s'habituer au froid.|You end up getting used to the cold.
+ennuyeux|a|boring|3|day|Le discours était ennuyeux.|The speech was boring.
+bruit|m|noise|3|day|Quel est ce bruit ?|What's that noise?
+éviter|v|to avoid|3|day|J'évite le centre-ville le samedi.|I avoid downtown on Saturdays.
+épanouissement|m|personal fulfilment|4|day|Elle cherche l'épanouissement au travail.|She seeks fulfilment at work.
+désormais|x|from now on|4|day|Désormais, je marche chaque matin.|From now on, I walk every morning.
+méfiance|f|distrust|4|day|Il regarde l'offre avec méfiance.|He looks at the offer with distrust.
+bouleverser|v|to upset deeply|4|day|La nouvelle va bouleverser la famille.|The news will deeply upset the family.
+sournois|a|sly, underhanded|4|day|C'est un piège sournois.|It's a sly trap.
+quiconque|x|whoever, anyone|4|day|Il cuisine mieux que quiconque.|He cooks better than anyone.
+s'attarder|v|to linger|4|day|On aime s'attarder à table.|We like to linger at the table.
+tiraillé|a|torn (between options)|4|day|Il est tiraillé entre deux choix.|He's torn between two choices.
+pain|m|bread|1|food|J'achète du pain frais.|I'm buying fresh bread.
+fromage|m|cheese|1|food|Ce fromage sent fort.|This cheese smells strong.
+pomme|f|apple|1|food|Je mange une pomme par jour.|I eat an apple a day.
+œuf|m|egg|1|food|Il faut un œuf de plus.|We need one more egg.
+sucré|a|sweet|1|food|Ce gâteau est trop sucré.|This cake is too sweet.
+boire|v|to drink|1|food|Tu veux boire un thé ?|Do you want to drink a tea?
+eau|f|water|1|food|Un verre d'eau, s'il vous plaît.|A glass of water, please.
+manger|v|to eat|1|food|On va manger dehors.|We're going to eat outside.
+farine|f|flour|2|food|Ajoutez la farine peu à peu.|Add the flour little by little.
+beurre|m|butter|2|food|Le beurre doit être mou.|The butter should be soft.
+goûter|v|to taste|2|food|Tu veux goûter la sauce ?|Do you want to taste the sauce?
+four|m|oven|2|food|Le gâteau est au four.|The cake is in the oven.
+recette|f|recipe|2|food|C'est la recette de ma mère.|It's my mother's recipe.
+épicé|a|spicy|2|food|J'aime les plats épicés.|I like spicy dishes.
+mélanger|v|to mix|2|food|Mélangez le sucre et les œufs.|Mix the sugar and eggs.
+légume|m|vegetable|2|food|La carotte est un légume.|The carrot is a vegetable.
+pâte|f|dough|3|food|Laissez reposer la pâte.|Let the dough rest.
+pétrir|v|to knead|3|food|Il faut pétrir dix minutes.|You need to knead for ten minutes.
+levure|f|yeast|3|food|La levure est trop vieille.|The yeast is too old.
+fade|a|bland|3|food|La soupe est un peu fade.|The soup is a bit bland.
+cuillère|f|spoon|3|food|Il manque une cuillère.|There's a spoon missing.
+éplucher|v|to peel|3|food|Peux-tu éplucher les pommes ?|Can you peel the apples?
+croustillant|a|crispy|3|food|La croûte est croustillante.|The crust is crispy.
+rassis|a|stale|3|food|Ce pain est rassis.|This bread is stale.
+mijoter|v|to simmer|4|food|Laissez mijoter une heure.|Let it simmer for an hour.
+fouet|m|whisk|4|food|Battez la crème au fouet.|Beat the cream with a whisk.
+arrière-goût|m|aftertaste|4|food|Ce café a un arrière-goût amer.|This coffee has a bitter aftertaste.
+onctueux|a|smooth and creamy|4|food|La sauce est onctueuse.|The sauce is smooth and creamy.
+saupoudrer|v|to sprinkle|4|food|Saupoudrez de sucre glace.|Sprinkle with icing sugar.
+gourmandise|f|love of good food|4|food|J'en ai repris par gourmandise.|I had seconds out of love of food.
+rassasié|a|full, satisfied|4|food|Merci, je suis rassasié.|Thanks, I'm full.
+émietter|v|to crumble|4|food|Émiettez le fromage sur la salade.|Crumble the cheese over the salad.
+maison|f|house|1|home|La maison est petite.|The house is small.
+chambre|f|bedroom|1|home|Ma chambre est au fond.|My bedroom is at the back.
+porte|f|door|1|home|Ferme la porte !|Close the door!
+lit|m|bed|1|home|Le chat dort sur le lit.|The cat sleeps on the bed.
+fenêtre|f|window|1|home|Ouvre la fenêtre.|Open the window.
+propre|a|clean|1|home|La cuisine est propre.|The kitchen is clean.
+ouvrir|v|to open|1|home|Je vais ouvrir la boîte.|I'm going to open the box.
+table|f|table|1|home|La table est mise.|The table is set.
+clé|f|key|2|home|J'ai perdu ma clé.|I've lost my key.
+loyer|m|rent|2|home|Le loyer est payé le premier.|Rent is paid on the first.
+ranger|v|to tidy up|2|home|Je dois ranger le salon.|I have to tidy up the living room.
+plancher|m|floor (surface)|2|home|Le plancher est en bois.|The floor is wood.
+voisin|m|neighbour|2|home|Le voisin joue du piano.|The neighbour plays the piano.
+sale|a|dirty|2|home|Mes bottes sont sales.|My boots are dirty.
+nettoyer|v|to clean|2|home|On va nettoyer le four.|We're going to clean the oven.
+étage|m|storey, level|2|home|J'habite au troisième étage.|I live on the third floor above ground level.
+bail|m|lease|3|home|Le bail finit en juin.|The lease ends in June.
+meuble|m|piece of furniture|3|home|Ce meuble est lourd.|This piece of furniture is heavy.
+déménager|v|to move house|3|home|Ils vont déménager au printemps.|They're moving in the spring.
+robinet|m|tap|3|home|Le robinet fuit.|The tap is leaking.
+tiroir|m|drawer|3|home|Les ciseaux sont dans le tiroir.|The scissors are in the drawer.
+confortable|a|comfortable|3|home|Ce fauteuil est confortable.|This armchair is comfortable.
+arroser|v|to water (plants)|3|home|Pense à arroser les plantes.|Remember to water the plants.
+poussière|f|dust|3|home|Il y a de la poussière partout.|There's dust everywhere.
+fuite|f|leak|4|home|Le plombier a trouvé la fuite.|The plumber found the leak.
+bricoler|v|to do odd jobs, DIY|4|home|Il aime bricoler le dimanche.|He likes doing odd jobs on Sundays.
+douillet|a|cosy|4|home|C'est un petit coin douillet.|It's a cosy little corner.
+encombrant|a|bulky, cumbersome|4|home|Ce sofa est encombrant.|This sofa is bulky.
+interrupteur|m|light switch|4|home|L'interrupteur est à gauche.|The light switch is on the left.
+désencombrer|v|to declutter|4|home|Je veux désencombrer le placard.|I want to declutter the closet.
+cloison|f|partition wall|4|home|On entend tout à travers la cloison.|You can hear everything through the partition.
+vétuste|a|run-down, dilapidated|4|home|L'immeuble est vétuste.|The building is run-down.
+billet|m|ticket|1|trip|J'ai acheté mon billet.|I bought my ticket.
+avion|m|airplane|1|trip|L'avion part à midi.|The plane leaves at noon.
+rue|f|street|1|trip|C'est dans la même rue.|It's on the same street.
+gauche|f|left (side)|1|trip|Tournez à gauche.|Turn left.
+partir|v|to leave|1|trip|On doit partir tôt.|We have to leave early.
+gare|f|train station|1|trip|La gare est tout près.|The train station is very close.
+loin|x|far|1|trip|C'est loin d'ici ?|Is it far from here?
+voyager|v|to travel|1|trip|J'aime voyager seule.|I like to travel alone.
+valise|f|suitcase|2|trip|Ma valise est trop pleine.|My suitcase is too full.
+réserver|v|to book|2|trip|Je voudrais réserver une table.|I'd like to book a table.
+vol|m|flight|2|trip|Le vol dure quatre heures.|The flight takes four hours.
+plage|f|beach|2|trip|On a marché sur la plage.|We walked on the beach.
+retard|m|delay|2|trip|Le train a du retard.|The train is delayed.
+étranger|a|foreign|2|trip|Elle parle deux langues étrangères.|She speaks two foreign languages.
+conduire|v|to drive|2|trip|Je n'aime pas conduire la nuit.|I don't like driving at night.
+carte|f|map, card|2|trip|Regarde sur la carte.|Look at the map.
+douane|f|customs (border)|3|trip|Il faut passer la douane.|You have to go through customs.
+sentier|m|trail, path|3|trip|Le sentier mène au lac.|The trail leads to the lake.
+atterrir|v|to land|3|trip|L'avion vient d'atterrir.|The plane has just landed.
+bondé|a|packed, crowded|3|trip|Le métro est bondé.|The metro is packed.
+séjour|m|stay (visit)|3|trip|Bon séjour à Ottawa !|Enjoy your stay in Ottawa!
+rater|v|to miss (a train)|3|trip|Je vais rater mon train.|I'm going to miss my train.
+paysage|m|landscape, scenery|3|trip|Quel beau paysage !|What beautiful scenery!
+randonnée|f|hike|3|trip|La randonnée dure cinq heures.|The hike takes five hours.
+escale|f|stopover, layover|4|trip|On a une escale à Montréal.|We have a layover in Montréal.
+dépaysement|m|change of scene|4|trip|J'ai besoin de dépaysement.|I need a change of scene.
+décalage horaire|m|time difference, jet lag|4|trip|Je souffre du décalage horaire.|I'm suffering from jet lag.
+flâner|v|to stroll idly|4|trip|On a flâné dans le vieux quartier.|We strolled through the old quarter.
+incontournable|a|must-see, unmissable|4|trip|Ce musée est incontournable.|This museum is a must-see.
+périple|m|long journey|4|trip|Leur périple a duré un an.|Their journey lasted a year.
+dépaysé|a|out of one's element|4|trip|Au début, il était dépaysé.|At first he felt out of his element.
+rebrousser chemin|v|to turn back|4|trip|La neige nous a fait rebrousser chemin.|The snow made us turn back.
+travail|m|work|1|work|J'ai trop de travail.|I have too much work.
+bureau|m|office, desk|1|work|Elle est au bureau.|She's at the office.
+réunion|f|meeting|1|work|La réunion commence à dix heures.|The meeting starts at ten.
+question|f|question|1|work|J'ai une question.|I have a question.
+écrire|v|to write|1|work|Je dois écrire un courriel.|I have to write an email.
+aider|v|to help|1|work|Peux-tu m'aider ?|Can you help me?
+prêt|a|ready|1|work|Le rapport est prêt.|The report is ready.
+collègue|x|colleague|1|work|Mon collègue est en vacances.|My colleague is on vacation.
+courriel|m|email|2|work|Je t'envoie un courriel.|I'll send you an email.
+équipe|f|team|2|work|Notre équipe est petite.|Our team is small.
+entreprise|f|company, business|2|work|L'entreprise a dix employés.|The company has ten employees.
+envoyer|v|to send|2|work|Il faut envoyer le document.|The document needs to be sent.
+occupé|a|busy|2|work|Je suis occupé jusqu'à midi.|I'm busy until noon.
+réussir|v|to succeed|2|work|Elle va réussir.|She's going to succeed.
+horaire|m|schedule|2|work|Mon horaire a changé.|My schedule has changed.
+rapport|m|report|2|work|Le rapport fait vingt pages.|The report is twenty pages long.
+échéance|f|deadline|3|work|L'échéance est vendredi.|The deadline is Friday.
+gérer|v|to manage (handle)|3|work|Elle sait gérer les conflits.|She knows how to manage conflict.
+entrevue|f|job interview|3|work|Mon entrevue est lundi.|My interview is on Monday.
+compétence|f|skill|3|work|C'est une compétence utile.|It's a useful skill.
+embaucher|v|to hire|3|work|Ils vont embaucher deux analystes.|They're going to hire two analysts.
+efficace|a|effective, efficient|3|work|C'est une méthode efficace.|It's an effective method.
+améliorer|v|to improve|3|work|Je veux améliorer mon français.|I want to improve my French.
+défi|m|challenge|3|work|C'est un défi intéressant.|It's an interesting challenge.
+enjeu|m|issue, what's at stake|4|work|L'enjeu est de taille.|There's a lot at stake.
+mettre en œuvre|v|to implement|4|work|Il reste à mettre en œuvre le plan.|The plan still has to be implemented.
+ébauche|f|rough draft|4|work|Voici une première ébauche.|Here's a first draft.
+rigoureux|a|rigorous|4|work|L'analyse est rigoureuse.|The analysis is rigorous.
+préconiser|v|to recommend, advocate|4|work|Le rapport préconise une taxe.|The report recommends a tax.
+bilan|m|assessment, balance sheet|4|work|Faisons le bilan de l'année.|Let's take stock of the year.
+chevauchement|m|overlap|4|work|Il y a un chevauchement entre les programmes.|There's an overlap between the programs.
+ponctuel|a|one-off, punctual|4|work|C'est un besoin ponctuel.|It's a one-off need.
+arbre|m|tree|1|env|L'arbre perd ses feuilles.|The tree is losing its leaves.
+neige|f|snow|1|env|La neige tombe depuis hier.|Snow has been falling since yesterday.
+soleil|m|sun|1|env|Le soleil se couche tôt.|The sun sets early.
+rivière|f|river|1|env|La rivière est gelée.|The river is frozen.
+fleur|f|flower|1|env|Cette fleur sent bon.|This flower smells good.
+froid|a|cold|1|env|L'eau est froide.|The water is cold.
+oiseau|m|bird|1|env|Un oiseau chante dehors.|A bird is singing outside.
+pleuvoir|v|to rain|1|env|Il va pleuvoir ce soir.|It's going to rain tonight.
+air|m|air|2|env|L'air est plus pur ici.|The air is cleaner here.
+déchet|m|piece of waste|2|env|Ce déchet va au compost.|This waste goes in the compost.
+protéger|v|to protect|2|env|Il faut protéger la forêt.|We must protect the forest.
+pétrole|m|oil (petroleum)|2|env|Le prix du pétrole monte.|The price of oil is rising.
+sol|m|soil, ground|2|env|Le sol est sec.|The soil is dry.
+recycler|v|to recycle|2|env|On peut recycler le verre.|You can recycle glass.
+énergie|f|energy|2|env|L'énergie solaire progresse.|Solar energy is growing.
+sauvage|a|wild|2|env|C'est un animal sauvage.|It's a wild animal.
+réchauffement|m|warming|3|env|Le réchauffement s'accélère.|Warming is speeding up.
+hausse|f|increase, rise|3|env|La hausse des prix continue.|The rise in prices continues.
+durable|a|sustainable, lasting|3|env|Il faut une solution durable.|We need a lasting solution.
+gaspiller|v|to waste|3|env|Évitons de gaspiller l'eau.|Let's avoid wasting water.
+sécheresse|f|drought|3|env|La sécheresse touche les fermes.|The drought is affecting farms.
+usine|f|factory, plant|3|env|L'usine ferme en mai.|The factory closes in May.
+baisse|f|decrease, drop|3|env|On observe une baisse des ventes.|We're seeing a drop in sales.
+nuisible|a|harmful|3|env|Ce produit est nuisible aux abeilles.|This product is harmful to bees.
+redevance|f|royalty, levy|4|env|L'entreprise paie une redevance.|The company pays a royalty.
+atténuer|v|to mitigate|4|env|On cherche à atténuer les effets.|We're trying to mitigate the effects.
+résidu|m|residue, tailing|4|env|Le résidu est stocké sur place.|The residue is stored on site.
+assainir|v|to clean up (a site)|4|env|Il faudra assainir le terrain.|The land will have to be cleaned up.
+seuil|m|threshold|4|env|Le seuil est dépassé.|The threshold has been exceeded.
+nappe phréatique|f|water table|4|env|La nappe phréatique baisse.|The water table is dropping.
+contraignant|a|binding, restrictive|4|env|L'accord n'est pas contraignant.|The agreement is not binding.
+néfaste|a|detrimental|4|env|L'effet est néfaste à long terme.|The effect is detrimental in the long run.
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LV=['','Beginner (A1)','Elementary (A2)','Intermediate (B1)','Upper intermediate (B2)'];
+const TH={all:'All themes',day:'Everyday life',food:'Food and baking',home:'Home',trip:'Travel',work:'Work',env:'Environment',own:'My added words'};
+const GAP=[0,6e5,864e5,3*864e5,7*864e5,30*864e5],KEY='fr-balloon-1';
+const BASE=$('data').textContent.trim().split('\n').map(l=>{const[fr,g,en,lv,th,ex,xe]=l.split('|');return{id:fr,fr,g,en,lv:+lv,th,ex,xe}});
+const blank=()=>({lvl:2,lt:0,placed:false,theme:'all',w:{},own:{},best:0,flights:0,day:'',run:0});
+let S=blank(),G=null,cloud=null,tm=0,busy=false,again=false,view='home';
+const merge=(a,b)=>{const r={...a,w:{...a.w},own:{...a.own}};
+ for(const k in b.w||{})if(!r.w[k]||b.w[k].t>r.w[k].t)r.w[k]=b.w[k];
+ for(const k in b.own||{})if(!r.own[k]||b.own[k].t>r.own[k].t)r.own[k]=b.own[k];
+ if((b.lt||0)>(r.lt||0)){r.lvl=b.lvl;r.lt=b.lt;r.placed=b.placed}
+ r.placed=r.placed||!!b.placed;r.best=Math.max(r.best,b.best||0);r.flights=Math.max(r.flights,b.flights||0);
+ if((b.day||'')>r.day||(b.day===r.day&&b.run>r.run)){r.day=b.day;r.run=b.run}return r};
+try{S=merge(S,JSON.parse(localStorage.getItem(KEY))||{});S.theme=JSON.parse(localStorage.getItem(KEY))?.theme||'all'}catch{}
+async function push(){if(!cloud)return;if(busy){again=true;return}busy=true;try{await cloud.set({j:JSON.stringify(S)})}catch{}busy=false;if(again){again=false;push()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}clearTimeout(tm);tm=setTimeout(push,1200)}
+addEventListener('visibilitychange',()=>{if(document.hidden&&tm){clearTimeout(tm);push()}});
+(async()=>{try{const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!u)return;const d=db.doc('data/users/'+await u.id()+'/main');
+ d.onSnapshot(s=>{if(s.metadata?.fromCache)return;let b={};try{if(s.exists)b=JSON.parse(s.data().j)}catch{}
+  const first=!cloud;cloud=d;S=merge(S,b);try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}if(first&&Object.keys(S.w).length)push();if(view==='home')home()},()=>{})}catch{}})();
+
+const all=()=>BASE.concat(Object.entries(S.own).filter(e=>!e[1].del).map(([id,o])=>({id,fr:o.fr,en:o.en,g:o.g,lv:0,th:'own',ex:'',xe:''})));
+const word=id=>all().find(w=>w.id===id);
+const noun=w=>w.g==='m'||w.g==='f';
+const full=w=>!noun(w)?w.fr:/^[aeiouyâàéèêëîïôûœ]/i.test(w.fr)||/^horaire/.test(w.fr)?"l'"+w.fr:(w.g==='m'?'le ':'la ')+w.fr;
+const kind=w=>({m:'masculine noun',f:'feminine noun',v:'verb',a:'adjective',x:''})[w.g];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const box=id=>S.w[id]?.b||0;
+
+function item(w,force){const b=box(w.id);let t=force||(b===0?'fr':b===1?'en':b===2?(noun(w)?'g':'en'):'type'),o=[];
+ if(t==='fr'||t==='en'){const f=x=>noun(x)?'n':x.g,L=w.lv||S.lvl,pool=shuf(all().filter(x=>x.id!==w.id&&x.en!==w.en&&x.fr!==w.fr)).sort((x,y)=>(f(x)!==f(w))-(f(y)!==f(w))||Math.abs(x.lv-L)-Math.abs(y.lv-L));
+  o=shuf([w,...pool.slice(0,3)]).map(x=>x.id)}
+ return{id:w.id,t,o}}
+function plan(){const now=Date.now(),ok=w=>S.theme==='all'||w.th===S.theme,A=all().filter(ok);
+ const due=A.filter(w=>S.w[w.id]&&S.w[w.id].d<=now).sort((a,b)=>S.w[a.id].d-S.w[b.id].d);
+ const L=w=>w.lv||S.lvl,fresh=shuf(A.filter(w=>!S.w[w.id])).sort((a,b)=>Math.abs(L(a)-S.lvl)-Math.abs(L(b)-S.lvl)||L(b)-L(a));
+ const rest=A.filter(w=>S.w[w.id]&&S.w[w.id].d>now).sort((a,b)=>S.w[a.id].b-S.w[b.id].b||S.w[a.id].d-S.w[b.id].d);
+ const p=due.slice(0,6);for(const w of [...fresh,...due.slice(6),...rest])if(p.length<10)p.push(w);return shuf(p)}
+function pickCheck(){const l=Math.round(G.r),used=G.q.map(x=>x.id);return item(shuf(BASE.filter(w=>!used.includes(w.id))).sort((a,b)=>Math.abs(a.lv-l)-Math.abs(b.lv-l))[0],'fr')}
+
+function sky(a){document.querySelectorAll('[data-k]').forEach(g=>g.style.transform=`translateY(${g.dataset.k>0?a*g.dataset.k:a*-g.dataset.k*1.6}px)`);
+ $('stars').style.opacity=Math.max(0,Math.min(1,(a-4)/4));$('bal').style.transform=`translateY(${Math.max(0,34-a*7)}px)`;$('alt').hidden=!G;$('alt').textContent=a*100+' m'}
+function show(v){view=v;for(const x of['home','play','words'])$(x).hidden=x!==v;$('panel').scrollTop=0;scrollTo(0,0)}
+function home(){show('home');sky(G?G.alt:1);$('alt').hidden=true;
+ const n=Object.values(S.w).filter(x=>x.b>=1).length,m=Object.values(S.w).filter(x=>x.b>=4).length;
+ $('intro').textContent=S.placed?'Right answers lift the balloon, misses sink it. Missed words come back until they stick.':'Start with a 10-word check flight. It sets your level, so use “Not sure” instead of guessing.';
+ $('fly').textContent=S.placed?'Take off':'Start the check flight';
+ const y=new Date();y.setDate(y.getDate()-1);const run=S.day===today()||S.day===today(y)?S.run:0;
+ $('stats').innerHTML=[[n,'words met'],[m,'words solid'],[run,run===1?'day in a row':'days in a row']].map(x=>`<div><b>${x[0]}</b><span class="soft">${x[1]}</span></div>`).join('');
+ $('stats').hidden=$('set').hidden=$('recheck').hidden=!S.placed;
+ $('theme').innerHTML=Object.entries(TH).filter(([k])=>k!=='own'||all().some(w=>w.th==='own')).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+ $('theme').value=S.theme;if(!$('theme').value)$('theme').value=S.theme='all';
+ $('lvl').innerHTML=LV.slice(1).map((v,i)=>`<option value="${i+1}">${v}</option>`).join('');$('lvl').value=S.lvl}
+function start(check){G={t0:Date.now(),check,q:[],i:0,alt:check?1:0,top:0,right:0,streak:0,r:2,step:1,done:null,miss:[]};
+ G.q=check?[pickCheck()]:plan().map(w=>item(w));ask()}
+
+let voice=null;const syn=window.speechSynthesis;
+const vs=()=>{try{const v=syn.getVoices().filter(x=>/^fr/i.test(x.lang));voice=v.find(x=>/CA/i.test(x.lang))||v[0]||null}catch{}};
+if(syn){vs();syn.addEventListener?.('voiceschanged',vs)}
+const say=t=>{try{syn.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.9;syn.speak(u)}catch{}};
+
+function ask(){show('play');sky(G.alt);const q=G.q[G.i],w=word(q.id);if(!w){G.i++;return G.i<G.q.length?ask():end()}
+ const tot=G.check?10:G.q.length,P={fr:['What does it mean?',full(w)],en:['Which is the French?',w.en],g:['Masculine or feminine?',w.fr],type:['Type it in French',w.en]}[q.t];
+ let h=`<div class="bar" role="progressbar" aria-label="Flight progress" aria-valuenow="${G.i}" aria-valuemax="${tot}"><i style="width:${G.i/tot*100}%"></i></div><div><p class="soft">${P[0]}${q.back?' (second look)':''}</p><h2>${esc(P[1])}</h2>`;
+ if(q.t==='type'){const c=w.fr;h+=`<p class="soft">${kind(w).replace(/masculine |feminine /,'')||'word'}, starts with “${esc(c[0])}”, ${c.replace(/[^\p{L}]/gu,'').length} letters</p>`}
+ h+='</div>';
+ if(q.t==='type')h+=`<form id="tf" style="display:grid;gap:10px"><input id="ti" aria-label="Your answer in French" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="fr" placeholder="${noun(w)?'with le, la or l’':''}"><div class="acc">${[...'éèêàâçîôûœ'].map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('')}</div><button class="go">Check</button></form>`;
+ else{const O=q.t==='g'?[['m','Masculine (le, un)'],['f','Feminine (la, une)']]:q.o.map(id=>{const x=word(id)||w;return[id,q.t==='fr'?x.en:full(x)]});h+=`<div class="opts">${O.map(o=>`<button data-a="${esc(o[0])}">${esc(o[1])}</button>`).join('')}</div>`}
+ h+=`<div id="fb"></div><div class="row" id="ft"><button class="txt" id="dk">Not sure</button><button class="txt" id="quit">End flight</button></div>`;
+ $('play').innerHTML=h;
+ $('play').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>mark(b.dataset.a));
+ $('dk').onclick=()=>mark(null);$('quit').onclick=()=>{G=null;home()};
+ if(q.t==='type'){const i=$('ti');$('play').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const p=i.selectionStart;i.setRangeText(b.dataset.c,p,i.selectionEnd,'end');i.focus()});$('tf').onsubmit=e=>{e.preventDefault();if(i.value.trim())mark(i.value)};i.focus({preventScroll:true})}
+ if(G.done)paint()}
+
+const norm=s=>s.toLowerCase().trim().replace(/[’‘`]/g,"'").replace(/œ/g,'oe').replace(/\s+/g,' '),bare=s=>s.normalize('NFD').replace(/\p{M}/gu,'');
+function judge(v,w){let s=norm(v),art='',t=norm(w.fr);
+ if(noun(w)){const m=s.match(/^(le |la |un |une |l'\s?)/);if(m){art=m[0].trim();s=s.slice(m[0].length)}}
+ if(bare(s)!==bare(t))return[false,''];
+ if(art&&art!=="l'"&&(/^(le|un)$/.test(art)?'m':'f')!==w.g)return[false,'Right word, wrong gender.'];
+ return[true,s!==t?'Right, but mind the accents.':'']}
+function mark(a){if(G.done)return;const q=G.q[G.i],w=word(q.id);let ok,note='';
+ if(a===null)ok=false;else if(q.t==='g')ok=a===w.g;else if(q.t==='type')[ok,note]=judge(a,w);else ok=a===w.id;
+ const now=Date.now(),p=S.w[w.id];let b=p?.b||0;
+ if(!ok)b=1;else if(!p)b=2;else if(!q.back&&p.d<=now)b=Math.min(5,b+1);
+ if(!ok||!p||(!q.back&&p.d<=now))S.w[w.id]={b,d:ok?now+GAP[b]:now,t:now};else if(q.back)S.w[w.id]={b,d:now+GAP[1],t:now};
+ if(ok){G.right++;G.streak++;G.alt++}else{G.streak=0;G.alt=Math.max(0,G.alt-1);if(!G.miss.includes(w.id))G.miss.push(w.id)}
+ G.top=Math.max(G.top,G.alt);
+ if(G.check){G.r=Math.max(1,Math.min(4,G.r+(ok?1:-1)*G.step));G.step=Math.max(.35,G.step*.8);if(G.q.length<10)G.q.push(pickCheck())}
+ else if(!ok&&!q.back)G.q.push({...item(w,q.t==='g'?'g':'en'),back:true});
+ G.done={a,ok,note};save();sky(G.alt);paint();if(voice&&q.t!=='g')say(full(w))}
+function paint(){const q=G.q[G.i],w=word(q.id),d=G.done;
+ $('play').querySelectorAll('[data-a]').forEach(b=>{b.disabled=true;const k=b.dataset.a;if(k===(q.t==='g'?w.g:w.id))b.className='ok';else if(k===d.a)b.className='no'});
+ if($('tf')){$('ti').value=d.a||'';$('ti').disabled=true;$('tf').querySelectorAll('button').forEach(b=>b.hidden=true)}
+ $('eyes').setAttribute('transform',d.ok?'':'translate(0 129) scale(1 .4)');
+ $('ft').hidden=true;
+ $('fb').innerHTML=`<div class="fb"><p class="${d.ok?'y':'n'}">${esc(d.note||(d.ok?(G.streak>2?G.streak+' in a row!':'Right!'):'Not this time.'))}</p><p><strong lang="fr">${esc(full(w))}</strong>: ${esc(w.en)}${kind(w)?` <span class="soft">(${kind(w)})</span>`:''}</p>${w.ex?`<p lang="fr">${esc(w.ex)}</p><p class="soft">${esc(w.xe)}</p>`:''}${voice?'<button id="hear" style="justify-self:start;margin-top:6px">Hear it</button>':''}</div><button class="go" id="next" style="margin-top:14px">Next</button>`;
+ if($('hear'))$('hear').onclick=()=>say(full(w)+'. '+w.ex);
+ $('next').onclick=next;$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'})}
+function next(){G.done=null;$('eyes').removeAttribute('transform');G.i++;G.i<G.q.length?ask():end()}
+function end(){const d=today();if(S.day!==d){const y=new Date();y.setDate(y.getDate()-1);S.run=S.day===today(y)?S.run+1:1;S.day=d}
+ S.flights++;let head,msg='';
+ if(G.check){S.lvl=Math.round(G.r);S.lt=Date.now();S.placed=true;head='Your level: '+LV[S.lvl];msg=`${G.right} of 10 right. It's a rough estimate from 10 words; you can change it any time.`}
+ else{const rec=G.top>S.best;S.best=Math.max(S.best,G.top);head=`You reached ${G.top*100} m`;msg=rec?'Your highest flight yet.':`Your record is ${S.best*100} m.`;
+  const L=BASE.filter(w=>w.lv===S.lvl);if(S.lvl<4&&L.filter(w=>box(w.id)>=2).length>=L.length*.7){S.lvl++;S.lt=Date.now();msg+=` New level: ${LV[S.lvl]}.`}}
+ logFlight(G,head);
+ save();$('play').innerHTML=`<h2>${head}</h2><p>${msg}</p>${G.miss.length?`<p class="soft">Words to watch</p><ul class="list">${G.miss.map(word).filter(Boolean).map(w=>`<li><strong lang="fr">${esc(full(w))}</strong><span>${esc(w.en)}</span></li>`).join('')}</ul>`:'<p>No misses.</p>'}<button class="go" id="re">${S.flights>1?'Fly again':'First real flight'}</button><button id="hm">Home</button>`;
+ G=null;$('alt').hidden=true;$('re').onclick=()=>start(false);$('hm').onclick=home;scrollTo(0,0)}
+
+function words(){show('words');const f=bare(norm($('find').value)),A=all().filter(w=>f?bare(norm(w.fr+' '+w.en)).includes(f):S.w[w.id]||w.th==='own').sort((a,b)=>box(a.id)-box(b.id)||a.fr.localeCompare(b.fr,'fr'));
+ $('wl').innerHTML=A.map(w=>`<li><span><strong lang="fr">${esc(full(w))}</strong><br><span class="soft">${esc(w.en)}</span></span><span class="row" style="flex-wrap:nowrap"><span class="pip" role="img" aria-label="Strength ${box(w.id)} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=box(w.id)?'f':''}"></i>`).join('')}</span>${w.th==='own'?`<button class="txt" data-del="${esc(w.id)}">Remove</button>`:''}</span></li>`).join('')||`<li class="soft">${f?'No match.':'Words you meet will be listed here, weakest first.'}</li>`;
+ $('wl').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const o=S.own[b.dataset.del];S.own[b.dataset.del]={...o,del:true,t:Date.now()};save();words()})}
+
+/* Timer at the top (Start/Stop counts up; a countdown chimes at zero and keeps going) and one log row per flight to your sheet. */
+const ed=t=>{const d=new Date(t-6*3600e3),p=x=>String(x).padStart(2,'0');return{d:d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate()),t:p(d.getUTCHours())+':'+p(d.getUTCMinutes())}};
+function logFlight(g,head){if(!g||!window.toSheet)return;const n=Date.now(),a=ed(g.t0),b=ed(n);
+ toSheet({date:a.d,page:'French',start:a.t,end:b.t,min:Math.round((n-g.t0)/6000)/10,mode:T.set?'Countdown':'Start/Stop',timerSet:T.set||'',result:g.right+'/'+g.q.length,details:(g.check?'level check: ':'flight: ')+head+(S.theme&&S.theme!=='all'?'; theme '+S.theme:'')+(g.miss.length?'; missed '+g.miss.join(', '):''),notes:'',id:'french-'+g.t0})}
+const T={set:0,st:0,acc:0,run:false,up:false,iv:0};
+const tel=()=>T.acc+(T.run?Date.now()-T.st:0),tf=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let TAC=null;function chime(){try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}try{TAC=TAC||new(window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(o=>{const g=TAC.createGain(),x=TAC.createOscillator();x.frequency.value=880;g.gain.setValueAtTime(.3,TAC.currentTime+o);g.gain.exponentialRampToValueAtTime(.001,TAC.currentTime+o+.3);x.connect(g).connect(TAC.destination);x.start(TAC.currentTime+o);x.stop(TAC.currentTime+o+.3)})}catch(e){}}
+function ttick(){const e=tel();if(!T.set){$('tclk').textContent=tf(e);return}const left=T.set*60000-e;if(left>0){$('tclk').textContent=tf(left);return}if(!T.up){T.up=true;chime()}$('tclk').textContent="Time's up · "+tf(e)}
+function tchips(){document.querySelectorAll('#tchips button').forEach(b=>{b.style.textDecoration=+b.dataset.t===T.set?'none':'underline';b.style.fontWeight=+b.dataset.t===T.set?'700':'600'})}
+$('tchips').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b||T.st)return;T.set=+b.dataset.t;tchips();ttick()};
+$('tgo').onclick=()=>{try{TAC=TAC||new(window.AudioContext||window.webkitAudioContext)();TAC.resume()}catch(e){}T.st=Date.now();T.acc=0;T.run=true;T.up=false;T.iv=setInterval(ttick,250);$('tgo').disabled=true;$('tpa').disabled=$('tst').disabled=false;ttick()};
+$('tpa').onclick=()=>{if(T.run){T.acc+=Date.now()-T.st;T.run=false;$('tpa').textContent='Resume'}else{T.st=Date.now();T.run=true;$('tpa').textContent='Pause'}};
+$('tst').onclick=()=>{clearInterval(T.iv);T.st=0;T.acc=0;T.run=false;$('tgo').disabled=false;$('tpa').disabled=$('tst').disabled=true;$('tpa').textContent='Pause';ttick()};
+tchips();
+$('fly').onclick=()=>start(!S.placed);$('recheck').onclick=()=>start(true);$('toWords').onclick=words;$('back').onclick=home;$('find').oninput=words;
+$('theme').onchange=e=>{S.theme=e.target.value;save()};$('lvl').onchange=e=>{S.lvl=+e.target.value;S.lt=Date.now();save()};
+$('add').onsubmit=e=>{e.preventDefault();const fr=$('afr').value.trim().replace(/^(le |la |un |une |l['’])/i,m=>/[mf]/.test($('ak').value)?'':m),en=$('aen').value.trim();if(!fr||!en)return;
+ if(all().some(w=>norm(w.fr)===norm(fr)&&w.g===$('ak').value)){$('amsg').textContent='That word is already in the game.';return}
+ S.own['own:'+Date.now()]={fr,en,g:$('ak').value,t:Date.now()};save();$('afr').value=$('aen').value='';$('amsg').textContent='Added. It will turn up in your flights.';words()};
+addEventListener('keydown',e=>{if(view!=='play'||!G||G.done||/INPUT/.test(e.target.tagName))return;const b=$('play').querySelectorAll('[data-a]')[e.key-1];if(b){e.preventDefault();b.click()}});
+const hot=window.claude?.hot,boot=d=>{if(d?.G){G=d.G;ask()}else home()};
+hot?.snapshot?.(()=>({G}));
+home();if(hot?.ready)hot.ready(d=>{if(d?.G)boot(d)});else if(hot?.data)boot(hot.data);
+}
+</script>
+<script src="sync.js"></script></body></html>
