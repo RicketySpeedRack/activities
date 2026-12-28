@@ -172,7 +172,7 @@ const BF={k:'breakfast',when:'Breakfast, 6:45 AM',name:'Iron Maxxing',pick:B,pic
 const LU={k:'lunch',when:'Lunch, 12:00 PM (suggested)',name:'Yogurt bowl',text:['200 g plain 0% Greek yogurt','1 tbsp chia seeds','10 g ground flax','10 g sunflower seeds','10 g pumpkin seeds','100 g raspberries'],nut:'lunch'};
 const CO={k:'coffee',when:'Mid-morning coffee, 10:00 AM (suggested)',name:'Mocha',text:['30 g half and half','2 tsp Nescafe instant coffee','1 tsp unsweetened cocoa powder','10 g maple syrup','20 almonds (24 g)'],nut:'coffee',extra:'At least an hour after breakfast.'};
 const P1={k:'part1',when:'Dinner part one, 4:30 PM',name:'Iron porridge',text:['40 g dry iron porridge mix, equal parts (mung beans, urad dal, teff, quinoa, buckwheat)','About 100 g egg whites, stirred in while hot','1 orange (about 130 g)'],nut:'part1'};
-const P2=(extra,t)=>({k:'part2',when:'Dinner part two, '+t,name:'Vegetable-heavy, with the rest of the day\u2019s protein',pick:DIN,pickNote:extra||''});
+const P2=(extra,t)=>({sea:true,k:'part2',when:'Dinner part two, '+t,name:'Vegetable-heavy, with the rest of the day\u2019s protein',pick:DIN,pickNote:extra||''});
 const SHOP=[['Protein',[['Lean ground beef','300 g'],['Boneless chicken thighs','About 800 g'],['Salmon','1 fillet, about 130 g'],['Sardines with bones','1 can'],['Clams','Enough for 125 g a week (25 g on each of 5 breakfasts)'],['Eggs','6'],['Liquid egg whites','About 600 g'],['Plain 0% Greek yogurt','About 1.2 kg']]],
  ['Produce',[['Potatoes','About 750 g'],['Sweet potato','2'],['Spinach','1 bag'],['Bell peppers','4'],['Zucchini','2'],['Cauliflower','1 head'],['Mixed roasting veg','For the sardine and salmon nights'],['Raspberries','500 g (frozen keeps all week)'],['Berries','For Sunday oats'],['Oranges','4'],['Bananas','2'],['Lemons','2']]],
  ['Pantry',[['Red kidney beans','1 can (check before buying)'],['Seeds','Chia, ground flax, sunflower and pumpkin seeds (check before buying)'],['Porridge mix','Mung beans, urad dal, teff, quinoa, buckwheat (check before buying)'],['Oats and nut butter','Gluten-free oats and nut butter (check before buying)'],['Oil','Check before buying']]],
@@ -183,7 +183,7 @@ const DAY={
  2:{meals:[BF,CO,LU,P1,P2('','7:15 PM')]},
  3:{meals:[BF,CO,LU,P1,P2('','about 8:00 PM')]},
  4:{meals:[BF,CO,LU,{...P2('Full dinner at 6, more carbs before climbing. No afternoon meal on Thursdays.',''),when:'Full dinner, 6:00 PM',name:'Vegetable-heavy, more carbs before climbing'}]},
- 5:{meals:[BF,CO,LU,{k:'snack',when:'Afternoon, 4:45 PM',name:'Banana',text:['A banana'],nut:'banana'},{k:'treat',when:'Treat dinner, 7:30 PM',name:'Friday treat',pick:TREAT}]},
+ 5:{meals:[BF,CO,LU,{k:'snack',when:'Afternoon, 4:45 PM',name:'Banana',text:['A banana'],nut:'banana'},{sea:true,k:'treat',when:'Treat dinner, 7:30 PM',name:'Friday treat',pick:TREAT}]},
  6:{todo:'Grocery shopping',lead:'Meals are free today. Keep roughly to your numbers. Make the overnight oats for Sunday tonight.',shop:true,meals:[]},
  0:{todo:'Meal prep',lead:'At dinner, batch cook a tray of chicken thighs, sweet potato and roasted veg.',meals:[
   {k:'breakfast',when:'Breakfast, 7:30 AM',name:'Overnight oats',text:['40 g gluten-free oats, made into overnight oats Saturday night','100 g Greek yogurt','75 g berries','1 tbsp (16 g) nut butter'],nut:'oats',extra:'Coffee is fine. Bring a banana for mid-climb.'},
@@ -209,11 +209,13 @@ function renderDays(){const st=wkStart(view),N=['Mon','Tue','Wed','Thu','Fri','S
  const dt=parse(view);$('#dayTitle').textContent=dt.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});
  const dd=DAY[dt.getUTCDay()];$('#wk').textContent=dd.todo?'To do today: '+dd.todo:'To do today: Eat as planned';}
 const fmt=x=>x==null?'':Array.isArray(x)?`<ul class="ing">${x.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:`<p>${esc(x)}</p>`;
-const NUT={"coffee": [220, 7, 16, 16, 4, 1.3, 110, 6.2], "beef": [550, 47, 34, 24, 8, 7.2, 120, 3.9], "chickenbf": [520, 51, 34, 19, 9, 5.9, 120, 3.7], "lunch": [400.0, 31, 30, 19, 15, 3.7, 360.0, 4.7], "part1": [250.0, 19, 42, 1, 8, 2.5, 100.0, 0.5], "salmon": [370.0, 30, 12, 23, 4, 1.4, 60.0, 6.2], "sardines": [290.0, 26, 12, 16, 4, 3.7, 400.0, 3.5], "chickend": [290.0, 34, 14, 12, 5, 2.4, 60.0, 2.1], "banana": [110.0, 1, 27, 0, 3, 0.3, 10.0, 0.1], "burger": [710.0, 26, 72, 35, 6, 4.3, 80.0, 2.1], "shawarma": [560.0, 35, 50, 23, 4, 2.8, 100.0, 2.0], "nachos": [650.0, 37, 57, 29, 8, 3.9, 340.0, 1.8], "oats": [340.0, 20, 43, 11, 7, 2.4, 150.0, 2.1], "batch": [400.0, 34, 39, 11, 8, 2.9, 90.0, 2.1]};
-const two=(ing,nk)=>{if(!nk||!NUT[nk])return fmt(ing);const n=NUT[nk];return `<div class="mg">${fmt(ing)}<ul class="nut"><li>${n[0]} cal</li><li>${n[1]} g protein</li><li>${n[2]} g carbs</li><li>${n[3]} g fat</li><li>${n[4]} g fiber</li><li>${n[5]} mg iron</li><li>${n[6]} mg calcium</li><li>${n[7]} mg vitamin E</li></ul></div>`};
+const NUT={"coffee": [220, 7, 16, 16, 4, 1.3, 110, 6.2, 10], "beef": [550, 47, 34, 24, 8, 7.2, 120, 3.9, 40], "chickenbf": [520, 51, 34, 19, 9, 5.9, 120, 3.7, 40], "lunch": [400.0, 31, 30, 19, 15, 3.7, 360.0, 4.7, 80], "part1": [250.0, 19, 42, 1, 8, 2.5, 100.0, 0.5, 10], "salmon": [370.0, 30, 12, 23, 4, 1.4, 60.0, 6.2, 25], "sardines": [290.0, 26, 12, 16, 4, 3.7, 400.0, 3.5, 35], "chickend": [290.0, 34, 14, 12, 5, 2.4, 60.0, 2.1, 10], "banana": [110.0, 1, 27, 0, 3, 0.3, 10.0, 0.1, 0], "burger": [710.0, 26, 72, 35, 6, 4.3, 80.0, 2.1, 15], "shawarma": [560.0, 35, 50, 23, 4, 2.8, 100.0, 2.0, 10], "nachos": [650.0, 37, 57, 29, 8, 3.9, 340.0, 1.8, 15], "oats": [340.0, 20, 43, 11, 7, 2.4, 150.0, 2.1, 40], "batch": [400.0, 34, 39, 11, 8, 2.9, 90.0, 2.1, 10], "seaweed": [30, 1, 1, 2.5, 0.5, 0.4, 10, 0.2, 150]};
+const SEA='1 pack Jayone seasoned roasted seaweed (5 g), crumbled on top';
+const addN=(a,b)=>a.map((v,i)=>Math.round((v+b[i])*10)/10);
+const two=(ing,nk,sea)=>{if(sea&&Array.isArray(ing))ing=[...ing,SEA];if(!nk||!NUT[nk])return fmt(ing);const n=sea?addN(NUT[nk],NUT.seaweed):NUT[nk];return `<div class="mg">${fmt(ing)}<ul class="nut"><li>${n[0]} cal</li><li>${n[1]} g protein</li><li>${n[2]} g carbs</li><li>${n[3]} g fat</li><li>${n[4]} g fiber</li><li>${n[5]} mg iron</li><li>${n[6]} mg calcium</li><li>${n[7]} mg vitamin E</li><li>${n[8]} mcg iodine</li></ul></div>`};
 const note=x=>'';
 function mealHTML(m,D){const st=D.meals[m.k]||{},pk=D.pick[m.k];let body='';
- if(m.pick){body=`<div class="picks">${Object.entries(m.pick).map(([k,v])=>`<button data-pick="${m.k}" data-v="${k}" aria-pressed="${pk===k}">${esc(v[0])}</button>`).join('')}</div>`+(pk?two(m.pick[pk][1],m.pick[pk][3])+fmt(m.pick[pk][2])+note(m.pick[pk][4]):`<p style="color:var(--mute)">Pick one to see what goes in it.</p>`)+(m.pickNote?`<p style="color:var(--mute);font-size:14px">${esc(m.pickNote)}</p>`:'')}
+ if(m.pick){body=`<div class="picks">${Object.entries(m.pick).map(([k,v])=>`<button data-pick="${m.k}" data-v="${k}" aria-pressed="${pk===k}">${esc(v[0])}</button>`).join('')}</div>`+(pk?two(m.pick[pk][1],m.pick[pk][3],m.sea)+fmt(m.pick[pk][2])+note(m.pick[pk][4]):`<p style="color:var(--mute)">Pick one to see what goes in it.</p>`)+(m.pickNote?`<p style="color:var(--mute);font-size:14px">${esc(m.pickNote)}</p>`:'')}
  else body=two(m.text,m.nut)+fmt(m.extra)+note(m.assume);
  return `<div class="meal"><div class="when">${esc(m.when)}</div><b>${esc(m.name)}</b>${body}
  <textarea data-note="${m.k}" placeholder="Notes">${esc(st.note||'')}</textarea>
@@ -225,10 +227,10 @@ function renderPlan(){const dd=DAY[parse(view).getUTCDay()],D=dayOf(view);let h=
  if(dd.meals.length)h+=`<section class="sess meals">${dd.meals.map(m=>mealHTML(m,D)).join('')}</section>`;
  if(dd.meals.length)h+=totHTML(dd,D);
  $('#plan').innerHTML=h}
-const TGT=[['1,700 cal',' cal'],['110 g protein',' g protein'],['180 g carbs',' g carbs'],['60 g fat or more',' g fat'],['25 g fiber or more',' g fiber'],['18 mg iron',' mg iron'],['1,000 mg calcium',' mg calcium'],['15 mg vitamin E',' mg vitamin E']];
-function totHTML(dd,D){const t=[0,0,0,0,0,0,0,0],miss=[];let free=false;
- dd.meals.forEach(m=>{let nk=m.nut;if(m.pick){const pk=D.pick[m.k];if(!pk){miss.push(m.when.split(',')[0]);return}nk=m.pick[pk][3]}if(!nk||!NUT[nk]){free=true;return}NUT[nk].forEach((v,i)=>t[i]+=v)});
- const f=(v,i)=>i===5||i===7?(Math.round(v*10)/10):i===0||i===6?Math.round(v/10)*10:Math.round(v);
+const TGT=[['1,700 cal',' cal'],['110 g protein',' g protein'],['180 g carbs',' g carbs'],['60 g fat or more',' g fat'],['25 g fiber or more',' g fiber'],['18 mg iron',' mg iron'],['1,000 mg calcium',' mg calcium'],['15 mg vitamin E',' mg vitamin E'],['150 mcg iodine',' mcg iodine']];
+function totHTML(dd,D){const t=[0,0,0,0,0,0,0,0,0],miss=[];let free=false;
+ dd.meals.forEach(m=>{let nk=m.nut;if(m.pick){const pk=D.pick[m.k];if(!pk){miss.push(m.when.split(',')[0]);return}nk=m.pick[pk][3]}if(!nk||!NUT[nk]){free=true;return}NUT[nk].forEach((v,i)=>t[i]+=v);if(m.sea)NUT.seaweed.forEach((v,i)=>t[i]+=v)});
+ const f=(v,i)=>i===8?Math.round(v/5)*5:i===5||i===7?(Math.round(v*10)/10):i===0||i===6?Math.round(v/10)*10:Math.round(v);
  const part=free||miss.length||!DAY[parse(view).getUTCDay()].meals.length||dd.todo==='Grocery shopping';
  return `<section class="sess"><div class="hd"><h2>Day total</h2><div class="rule"><i></i><b></b></div></div>
  <div class="mg"><ul class="ing" style="list-style:none;padding:0;color:var(--mute)"><li><b style="font-size:15px;color:var(--ink)">Target</b></li>${TGT.map(x=>`<li>${x[0]}</li>`).join('')}</ul>
