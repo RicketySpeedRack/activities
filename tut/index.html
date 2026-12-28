@@ -314,7 +314,9 @@ let pending=true,view=ymd(new Date()),tab='plan',kind=null,db=null,ready=false,d
 
 function setArm(k,btn,label,orig){if(armed===k){armed=null;clearTimeout(armT);return true}armed=k;btn.textContent=label;clearTimeout(armT);armT=setTimeout(()=>{armed=null;btn.textContent=orig},4000);return false}
 
-function lastLoad(key){const ds=Object.keys(days).filter(d=>d<view).sort().reverse();for(const d of ds){const v=days[d].loads&&days[d].loads[key];if(v)return v}return ''}
+function lastLoad(key){const ds=Object.keys(days).filter(d=>d<view).sort().reverse();for(const d of ds){const ld=days[d].loads,v=ld&&(ld[key]||ld[KEY_ALIAS[key]]);if(v)return v}return ''}
+/* renamed moves keep their logged weights */
+const KEY_ALIAS={'pm5-single-leg-dumbbell-hip-thrust-back-on-bench':'pm5-barbell-hip-thrust-back-on-bench'};
 
 const durs=dose=>{const out=[];if(dose.includes('('))return out;const re=/(\d+)(?:–(\d+))?\s*(s|min)\b/g;let m;while(m=re.exec(dose)){const f=m[3]==='min'?60:1;for(const v of [m[1],m[2]])if(v){const x=+v*f;if(!out.includes(x))out.push(x)}}return out};
 const lab=s=>s>=60&&s%60===0?(s/60)+' min':s+' s';
