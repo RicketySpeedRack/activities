@@ -125,7 +125,7 @@ details ol{margin:0;padding-left:22px;color:var(--ink)}details li{padding:3px 0}
 .todo input{width:22px;height:22px}
 .todo small{color:var(--mute)}
 .ing{margin:6px 0 0;padding-left:22px;line-height:1.45}.ing li{padding:1px 0}
-.mg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}.nut{list-style:none;margin:6px 0 0;padding:0;text-align:right;color:var(--rock);font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;white-space:nowrap}.asm{color:var(--mute);font-size:13px}
+.mg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}.nut{list-style:none;margin:6px 0 0;padding:0;text-align:right;color:var(--rock);font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;white-space:nowrap}.asm{color:var(--mute);font-size:13px;margin:6px 0 0}
 .meals>.meal:first-child{border-top:0;padding-top:0}
 .lead{font-size:17px;font-weight:600;color:var(--rock);margin:2px 0 8px}
 </style>
@@ -223,7 +223,18 @@ function renderPlan(){const dd=DAY[parse(view).getUTCDay()],D=dayOf(view);let h=
   if(dd.shop)h+=SHOP.map(([g,items])=>`<div class="blk"><h3>${esc(g)}</h3>${items.map(([n,q],i)=>{const id=g+'|'+n;return `<label><input type="checkbox" data-shop="${esc(id)}"${D.shop[id]?' checked':''}><span>${esc(n)} <small>${esc(q)}</small></span></label>`}).join('')}</div>`).join('');
   h+='</section>'}
  if(dd.meals.length)h+=`<section class="sess meals">${dd.meals.map(m=>mealHTML(m,D)).join('')}</section>`;
+ if(dd.meals.length)h+=totHTML(dd,D);
  $('#plan').innerHTML=h}
+const TGT=[['About 1,700 cal',' cal'],['110 g protein',' g protein'],['About 180 g carbs',' g carbs'],['60 g fat or more',' g fat'],['25 g fiber or more',' g fiber'],['18 mg iron',' mg iron'],['1,000 mg calcium',' mg calcium']];
+function totHTML(dd,D){const t=[0,0,0,0,0,0,0],miss=[];let free=false;
+ dd.meals.forEach(m=>{let nk=m.nut;if(m.pick){const pk=D.pick[m.k];if(!pk){miss.push(m.when.split(',')[0]);return}nk=m.pick[pk][3]}if(!nk||!NUT[nk]){free=true;return}NUT[nk].forEach((v,i)=>t[i]+=v)});
+ const f=(v,i)=>i===5?(Math.round(v*10)/10):i===0||i===6?Math.round(v/10)*10:Math.round(v);
+ const part=free||miss.length||!DAY[parse(view).getUTCDay()].meals.length||dd.todo==='Grocery shopping';
+ return `<section class="sess"><div class="hd"><h2>Day total</h2><div class="rule"><i></i><b></b></div></div>
+ <div class="mg"><ul class="ing" style="list-style:none;padding:0;color:var(--mute)"><li><b style="font-size:15px;color:var(--ink)">Target</b></li>${TGT.map(x=>`<li>${x[0]}</li>`).join('')}</ul>
+ <ul class="nut"><li><b style="font-size:15px">Planned</b></li>${t.map((v,i)=>`<li>${f(v,i).toLocaleString('en-CA')}${TGT[i][1]}</li>`).join('')}</ul></div>
+ ${miss.length?`<p class="asm">Not counted yet: ${esc(miss.join(', '))}. Pick an option to add it.</p>`:''}${free?`<p class="asm">Partial: free meals are not counted.</p>`:''}
+ <p class="asm">Estimates from standard food values, not your tracking app.</p></section>`}
 const mealName=(k,dowS)=>{const m=(DAY[parse(dowS).getUTCDay()].meals||[]).find(x=>x.k===k);return m?m.when.split(',')[0]:k};
 function logRow(date,k){const D=dayOf(date),st=D.meals[k]||{},pk=D.pick[k],m=(DAY[parse(date).getUTCDay()].meals||[]).find(x=>x.k===k),now=ed(Date.now());
  const label=m?(m.when.split(',')[0]+' \u00b7 '+(m.pick&&pk?m.pick[pk][0]:m.name)):k,res=st.ate?'Ate as planned':'Not as planned';
