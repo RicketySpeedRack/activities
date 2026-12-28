@@ -185,7 +185,9 @@ function end(){if(!G)return;clearInterval(tk);const now=Date.now(),a=ed(G.t0),b=
  $('#view').innerHTML=`<div class="card"><div class="u" style="font-size:28px">شاباش</div><p><span class="num">${ud(g.right)}/${ud(g.total)}</span> درست</p>${g.fresh.length?`<p>نئے سیکھے: <span class="num">${g.fresh.map(ud).join('، ')}</span></p>`:''}<button id="homeB">واپس</button></div>`;
  $('#homeB').onclick=home;$('#rbar').style.width='0'}
 
-function logV(){show('log');const L=[...S.log].reverse().slice(0,30);
+
+let SH=[];addEventListener('load',()=>window.sheetLog&&sheetLog('Urdu ginti',r=>{SH=r;if(!$('#log').classList.contains('hide'))logV()}));
+function logV(){show('log');const L=(window.mergeLog?mergeLog(S.log,SH):[...S.log]).reverse().slice(0,30);
  $('#logT').innerHTML=L.length?`<table><tr><th>تاریخ</th><th>وقت</th><th>منٹ</th><th>درست</th></tr>${L.map(x=>`<tr><td class="num">${ud(x.date.slice(5))}</td><td class="num">${ud(x.start)}</td><td class="num">${ud(x.min)}</td><td class="num">${ud(x.result)}</td></tr>`).join('')}</table>`:'<p class="lbl">ابھی کچھ نہیں۔</p>'}
 $('#logB').onclick=logV;$('#backB').onclick=home;
 home();

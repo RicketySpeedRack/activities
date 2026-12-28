@@ -480,16 +480,20 @@ $('#days').addEventListener('click',e=>{const b=e.target.closest('button[data-d]
 const setTab=t=>{tab=t;$('#tPlan').setAttribute('aria-pressed',t==='plan');$('#tLog').setAttribute('aria-pressed',t==='log');$('#planView').hidden=t!=='plan';$('#logView').hidden=t!=='log';document.querySelector('.dayrow').style.display=t==='plan'?'':'none';$('#days').style.display=t==='plan'?'':'none';$('#wk').style.display=t==='plan'?'':'none';if(t==='log')renderLog()};
 $('#tPlan').addEventListener('click',()=>{setTab('plan');const t=ymd(new Date());if(view!==t)jump(t)});$('#tLog').addEventListener('click',()=>setTab('log'));
 
+let SH=[];addEventListener('load',()=>window.sheetLog&&sheetLog('TUT',r=>{SH=r;renderLog()}));
+/* sessions logged from another copy of this page come back from the sheet */
+const shExtra=()=>{const have=new Set(sessions.map(x=>'tut-'+x.id));return SH.filter(x=>x.id&&!have.has(x.id))};
 function renderLog(){
+ const xs=shExtra();
  const s=[...sessions].sort((a,b)=>(b.start??parse(b.date).getTime())-(a.start??parse(a.date).getTime())),tot=s.reduce((t,x)=>t+(x.activeMs||0),0);
  const gym=s.filter(x=>x.kind==='Gym'),avg=gym.length?gym.reduce((t,x)=>t+x.activeMs,0)/gym.length:0;
  const wk=Array(NW+1).fill(0);s.forEach(x=>{const w=weekOf(x.date);if(w)wk[w]+=x.activeMs||0});
  const notesDays=Object.values(days).filter(d=>d.notes&&d.notes.trim()).length;
- $('#kpis').innerHTML=[[s.length,'sessions logged'],[minFmt(tot),'total active time'],[gym.length?minFmt(avg):'—','average gym session'],[notesDays,'days with notes']].map(([v,l])=>`<div class="kpi"><div class="big">${esc(v)}</div><span>${esc(l)}</span></div>`).join('');
+ $('#kpis').innerHTML=[[s.length+xs.length,'sessions logged'],[minFmt(tot+xs.reduce((t,x)=>t+(+x.min||0)*60000,0)),'total active time'],[gym.length?minFmt(avg):'—','average gym session'],[notesDays,'days with notes']].map(([v,l])=>`<div class="kpi"><div class="big">${esc(v)}</div><span>${esc(l)}</span></div>`).join('');
  const mx=Math.max(...wk.slice(1),1);
  const tdy=ymd(new Date()),cur=weekOf(tdy)||(tdy>WEEKS[NW].to?NW:1);
  $('#bars').innerHTML=Array.from({length:cur},(_,i)=>i+1).map(w=>`<div class="bar"><span>Week ${w}</span><i style="width:${(wk[w]/mx*100).toFixed(1)}%"></i><em>${Math.round(wk[w]/60000)} min</em></div>`).join('');
- $('#rows').innerHTML=s.length?s.map(x=>`<tr><td>${esc(parse(x.date).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))}</td><td>${esc(x.kind)}</td><td>${esc(tFmt(x.start))}</td><td>${esc(tFmt(x.end))}</td><td>${esc(clockFmt(x.activeMs))}</td><td>${x.pausedMs?esc(clockFmt(x.pausedMs))+' ('+esc(x.pauses)+')':''}</td><td><button data-del="${esc(x.id)}">Delete</button></td></tr>`).join(''):'<tr><td colspan="7" data-l="">No sessions yet. Press Start at your next workout.</td></tr>';
+ $('#rows').innerHTML=s.length?s.map(x=>`<tr><td>${esc(parse(x.date).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))}</td><td>${esc(x.kind)}</td><td>${esc(tFmt(x.start))}</td><td>${esc(tFmt(x.end))}</td><td>${esc(clockFmt(x.activeMs))}</td><td>${x.pausedMs?esc(clockFmt(x.pausedMs))+' ('+esc(x.pauses)+')':''}</td><td><button data-del="${esc(x.id)}">Delete</button></td></tr>`).join('')+xs.slice().reverse().map(x=>`<tr><td>${esc(parse(x.date).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))}</td><td>${esc(x.result)}</td><td>${esc(x.start||'—')}</td><td>${esc(x.end||'—')}</td><td>${x.min!==''?esc(clockFmt((+x.min||0)*60000)):''}</td><td></td><td></td></tr>`).join(''):(xs.length?xs.slice().reverse().map(x=>`<tr><td>${esc(parse(x.date).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))}</td><td>${esc(x.result)}</td><td>${esc(x.start||'—')}</td><td>${esc(x.end||'—')}</td><td>${x.min!==''?esc(clockFmt((+x.min||0)*60000)):''}</td><td></td><td></td></tr>`).join(''):'<tr><td colspan="7" data-l="">No sessions yet. Press Start at your next workout.</td></tr>');
 }
 $('#rows').addEventListener('click',e=>{const b=e.target.closest('button[data-del]');if(!b)return;const id=b.dataset.del;if(!setArm('del'+id,b,'Tap again','Delete'))return;sessions=sessions.filter(x=>x.id!==id);renderLog();if(db)queue=queue.then(()=>db.doc('sessions/'+id).delete()).catch(()=>showMsg('Could not delete. Check your connection.'))});
 

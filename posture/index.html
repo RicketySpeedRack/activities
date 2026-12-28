@@ -143,7 +143,9 @@ function stop(){if(!G)return;clearInterval(tk);const el=elOf();G.el=el;const a=e
 $('#startB').onclick=start;$('#stopB').onclick=stop;
 $('#pauseB').onclick=()=>{if(G.paused){G.pausedMs+=Date.now()-G.pAt;G.paused=false}else{G.pAt=Date.now();G.paused=true}$('#pauseB').textContent=G.paused?'Resume':'Pause'};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G)tick()});
-function logV(){const L=[...S.log].reverse().slice(0,10);$('#logT').innerHTML=L.length?`<table><tr><th>Date</th><th>Start</th><th>Min</th><th>Result</th></tr>${L.map(x=>`<tr><td>${x.date.slice(5)}</td><td>${x.start}</td><td>${x.min}</td><td>${x.result}</td></tr>`).join('')}</table>`:'<p class="lbl">No sessions yet.</p>'}
+
+let SH=[];addEventListener('load',()=>window.sheetLog&&sheetLog(CFG.page,r=>{SH=r;logV()}));
+function logV(){const L=(window.mergeLog?mergeLog(S.log,SH):[...S.log]).reverse().slice(0,10);$('#logT').innerHTML=L.length?`<table><tr><th>Date</th><th>Start</th><th>Min</th><th>Result</th></tr>${L.map(x=>`<tr><td>${x.date.slice(5)}</td><td>${x.start}</td><td>${x.min}</td><td>${x.result}</td></tr>`).join('')}</table>`:'<p class="lbl">No sessions yet.</p>'}
 chips();tabs();panel();logV();
 }
 </script>
