@@ -124,6 +124,7 @@ details ol{margin:0;padding-left:22px;color:var(--ink)}details li{padding:3px 0}
 .todo label{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .todo input{width:22px;height:22px}
 .todo small{color:var(--mute)}
+.ing{margin:6px 0 0;padding-left:22px;line-height:1.45}.ing li{padding:1px 0}
 .lead{font-size:17px;font-weight:600;color:var(--rock);margin:2px 0 8px}
 </style>
 <header>
@@ -161,13 +162,13 @@ details ol{margin:0;padding-left:22px;color:var(--ink)}details li{padding:3px 0}
 {
 const $=s=>document.querySelector(s),esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* Plan text copied from the Lock-in Meal Plan tab of the Food Master Log (Dec 28 2026). */
-const B={beef:['Beef','100 g raw lean ground beef, 1 egg plus 60 g egg whites, 150 g potatoes, 50 g rinsed red kidney beans, a handful of spinach, half a pepper, 1 tsp oil. About 39 g protein.'],
- chicken:['Chicken','120 g raw chicken thigh, 25 g clams, the same eggs, potatoes, beans, pepper and oil. About 46 g protein.']};
-const DIN={salmon:['Salmon','Salmon with roasted veg. Once a week.'],sardines:['Sardines','Sardines with miscellaneous veg. Once a week.'],chicken:['Chicken thighs','Chicken thighs (dark meat), e.g. chicken tikka plate with cauliflower rice, roasted zucchini and peppers. The other nights.']};
-const TREAT={burger:['Smash burger','On a gluten-free bun with oven fries.'],shawarma:['Chicken shawarma wraps','On gluten-free tortillas with garlic sauce.'],nachos:['Loaded nachos','Corn chips, chicken, beans, salsa and a little cheese.']};
+const B={beef:['Beef',['100 g raw lean ground beef','1 egg plus 60 g egg whites','150 g potatoes','50 g rinsed red kidney beans','A handful of spinach','Half a pepper','1 tsp oil'],'About 39 g protein.'],
+ chicken:['Chicken',['120 g raw chicken thigh','25 g clams','1 egg plus 60 g egg whites','150 g potatoes','50 g rinsed red kidney beans','Half a pepper','1 tsp oil'],'About 46 g protein.']};
+const DIN={salmon:['Salmon',['Salmon','Roasted veg'],'Once a week.'],sardines:['Sardines',['Sardines with bones','Miscellaneous veg'],'Once a week.'],chicken:['Chicken thighs',['Chicken thighs (dark meat)','Cauliflower rice','Roasted zucchini','Peppers'],'The other nights, e.g. a chicken tikka plate.']};
+const TREAT={burger:['Smash burger',['Smash burger','Gluten-free bun','Oven fries']],shawarma:['Chicken shawarma wraps',['Chicken shawarma','Gluten-free tortillas','Garlic sauce']],nachos:['Loaded nachos',['Corn chips','Chicken','Beans','Salsa','A little cheese']]};
 const BF={k:'breakfast',when:'Breakfast, 6:45',name:'Iron breakfast',pick:B,pickNote:'Beef mornings 3 a week, chicken mornings 2 a week.'};
-const LU={k:'lunch',when:'Lunch',name:'Yogurt bowl',text:'200 g plain 0% Greek yogurt, 1 tbsp chia seeds, 10 g each of ground flax, sunflower seeds and pumpkin seeds, 100 g raspberries. About 30 g protein, 30 g carbs, 19 g fat, roughly a third of the day\u2019s calcium.'};
-const P1={k:'part1',when:'Dinner part one, 4:30',name:'Iron porridge',text:'A smaller bowl of iron porridge (mung beans, urad dal, teff, quinoa, buckwheat) with about 100 g egg whites stirred in while hot, plus an orange.'};
+const LU={k:'lunch',when:'Lunch',name:'Yogurt bowl',text:['200 g plain 0% Greek yogurt','1 tbsp chia seeds','10 g ground flax','10 g sunflower seeds','10 g pumpkin seeds','100 g raspberries'],extra:'About 30 g protein, 30 g carbs, 19 g fat, roughly a third of the day\u2019s calcium.'};
+const P1={k:'part1',when:'Dinner part one, 4:30',name:'Iron porridge',text:['A smaller bowl of iron porridge (mung beans, urad dal, teff, quinoa, buckwheat)','About 100 g egg whites, stirred in while hot','An orange']};
 const P2=(extra)=>({k:'part2',when:'Dinner part two',name:'Vegetable-heavy, with the rest of the day\u2019s protein',pick:DIN,pickNote:extra||''});
 const SHOP=[['Protein',[['Lean ground beef','300 g'],['Boneless chicken thighs','About 800 g'],['Salmon','1 fillet, about 130 g'],['Sardines with bones','1 can'],['Clams','1 small can'],['Eggs','6'],['Liquid egg whites','About 600 g'],['Plain 0% Greek yogurt','About 1.2 kg']]],
  ['Produce',[['Potatoes','About 750 g'],['Sweet potato','2'],['Spinach','1 bag'],['Bell peppers','4'],['Zucchini','2'],['Cauliflower rice','1 bag'],['Mixed roasting veg','For the sardine and salmon nights'],['Raspberries','500 g (frozen keeps all week)'],['Berries','For Sunday oats'],['Oranges','4'],['Bananas','2'],['Lemons','2']]],
@@ -179,12 +180,12 @@ const DAY={
  2:{meals:[BF,LU,P1,P2('Sunday\u2019s batch-cook tray covers Monday and Tuesday\u2019s dinner part two.')]},
  3:{meals:[BF,LU,P1,P2()]},
  4:{meals:[BF,LU,{...P2('Full dinner at 6, more carbs before climbing. No afternoon meal on Thursdays.'),when:'Full dinner, 6:00',name:'Vegetable-heavy, more carbs before climbing'}]},
- 5:{meals:[BF,LU,{k:'snack',when:'Afternoon, 4:45',name:'Banana',text:'A banana at 4:45.'},{k:'treat',when:'Treat dinner, 7:30',name:'Friday treat',pick:TREAT}]},
+ 5:{meals:[BF,LU,{k:'snack',when:'Afternoon, 4:45',name:'Banana',text:['A banana']},{k:'treat',when:'Treat dinner, 7:30',name:'Friday treat',pick:TREAT}]},
  6:{todo:'Grocery shopping',lead:'Meals are free today. Keep roughly to your numbers. Make the overnight oats for Sunday tonight.',shop:true,meals:[]},
  0:{todo:'Meal prep',lead:'At dinner, batch cook a tray of chicken thighs, sweet potato and roasted veg.',meals:[
-  {k:'breakfast',when:'Breakfast, about 7:30',name:'Overnight oats',text:'Gluten-free overnight oats made Saturday night, with Greek yogurt, berries and a spoon of nut butter. Coffee is fine. Bring a banana for mid-climb.'},
+  {k:'breakfast',when:'Breakfast, about 7:30',name:'Overnight oats',text:['Gluten-free overnight oats, made Saturday night','Greek yogurt','Berries','A spoon of nut butter'],extra:'Coffee is fine. Bring a banana for mid-climb.'},
   {k:'lunch',when:'Lunch',name:'Free',text:'Free.'},
-  {k:'dinner',when:'Dinner, 6:15, after yoga',name:'Batch cook',text:'Batch cook a tray of chicken thighs, sweet potato and roasted veg. Eat one plate fresh; the rest is Monday and Tuesday\u2019s dinner part two.'}]}};
+  {k:'dinner',when:'Dinner, 6:15, after yoga',name:'Batch cook',text:['Chicken thighs','Sweet potato','Roasted veg'],extra:'Batch cook one tray. Eat one plate fresh; the rest is Monday and Tuesday\u2019s dinner part two.'}]}};
 const RULES=['Daily targets: about 1,700 calories, 110 g protein, at least 60 g fat, about 180 g carbs. Estimates from general nutrition values, not your tracking app.',
  'Breakfast is the iron meal: no calcium with it, and coffee waits at least an hour.','Lunch is the calcium meal.',
  'Add vitamin C to iron meals: peppers, lemon, an orange or a kiwi.','Sardines with bones only at dinner, never at breakfast.'];
@@ -203,9 +204,10 @@ function renderDays(){const st=wkStart(view),N=['Mon','Tue','Wed','Thu','Fri','S
  $('#days').innerHTML=N.map((n,i)=>{const d=addD(st,i);return `<button data-d="${d}" aria-pressed="${d===view}" class="${d===today?'now':''}">${n}<small>${+d.slice(8)}</small></button>`}).join('');
  const dt=parse(view);$('#dayTitle').textContent=dt.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});
  const dd=DAY[dt.getUTCDay()];$('#wk').textContent=dd.todo?'To do today: '+dd.todo:'Weekday plan';}
+const fmt=x=>x==null?'':Array.isArray(x)?`<ul class="ing">${x.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:`<p>${esc(x)}</p>`;
 function mealHTML(m,D){const st=D.meals[m.k]||{},pk=D.pick[m.k];let body='';
- if(m.pick){body=`<div class="picks">${Object.entries(m.pick).map(([k,v])=>`<button data-pick="${m.k}" data-v="${k}" aria-pressed="${pk===k}">${esc(v[0])}</button>`).join('')}</div>`+(pk?`<p>${esc(m.pick[pk][1])}</p>`:`<p style="color:var(--mute)">Pick one to see what goes in it.</p>`)+(m.pickNote?`<p style="color:var(--mute);font-size:14px">${esc(m.pickNote)}</p>`:'')}
- else body=`<p>${esc(m.text)}</p>`;
+ if(m.pick){body=`<div class="picks">${Object.entries(m.pick).map(([k,v])=>`<button data-pick="${m.k}" data-v="${k}" aria-pressed="${pk===k}">${esc(v[0])}</button>`).join('')}</div>`+(pk?fmt(m.pick[pk][1])+fmt(m.pick[pk][2]):`<p style="color:var(--mute)">Pick one to see what goes in it.</p>`)+(m.pickNote?`<p style="color:var(--mute);font-size:14px">${esc(m.pickNote)}</p>`:'')}
+ else body=fmt(m.text)+fmt(m.extra);
  return `<div class="meal"><div class="when">${esc(m.when)}</div><b>${esc(m.name)}</b>${body}
  <textarea data-note="${m.k}" placeholder="Notes">${esc(st.note||'')}</textarea>
  <div class="ate"><button class="y" data-ate="${m.k}" data-v="1" aria-pressed="${st.ate===true}">Ate as planned</button><button class="n" data-ate="${m.k}" data-v="0" aria-pressed="${st.ate===false}">Not as planned</button></div></div>`}
