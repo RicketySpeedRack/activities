@@ -225,7 +225,7 @@ function renderPlan(){const dd=DAY[parse(view).getUTCDay()],D=dayOf(view);let h=
  if(dd.meals.length)h+=`<section class="sess meals">${dd.meals.map(m=>mealHTML(m,D)).join('')}</section>`;
  if(dd.meals.length)h+=totHTML(dd,D);
  $('#plan').innerHTML=h}
-const TGT=[['About 1,700 cal',' cal'],['110 g protein',' g protein'],['About 180 g carbs',' g carbs'],['60 g fat or more',' g fat'],['25 g fiber or more',' g fiber'],['18 mg iron',' mg iron'],['1,000 mg calcium',' mg calcium']];
+const TGT=[['1,700 cal',' cal'],['110 g protein',' g protein'],['180 g carbs',' g carbs'],['60 g fat or more',' g fat'],['25 g fiber or more',' g fiber'],['18 mg iron',' mg iron'],['1,000 mg calcium',' mg calcium']];
 function totHTML(dd,D){const t=[0,0,0,0,0,0,0],miss=[];let free=false;
  dd.meals.forEach(m=>{let nk=m.nut;if(m.pick){const pk=D.pick[m.k];if(!pk){miss.push(m.when.split(',')[0]);return}nk=m.pick[pk][3]}if(!nk||!NUT[nk]){free=true;return}NUT[nk].forEach((v,i)=>t[i]+=v)});
  const f=(v,i)=>i===5?(Math.round(v*10)/10):i===0||i===6?Math.round(v/10)*10:Math.round(v);
