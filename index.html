@@ -29,14 +29,14 @@ h1{font-size:24px;margin:0 0 4px}
 .c3{background:var(--plum-soft);color:var(--plum)}
 .c4{background:var(--gold-soft);color:var(--gold)}
 .fade{opacity:.4}
-.soon{opacity:.35;filter:grayscale(1);pointer-events:none}
+.spec{background:transparent;border:2px dashed currentColor;position:relative}.spec .badge{position:absolute;top:8px;right:8px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;border:1px solid currentColor}
 .key{font-size:13px;color:var(--muted);margin-top:16px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>What feels right?</h1>
-<p class="sub">Pick a mood and how long you have. Cards that don't fit fade out. Grey ones are planned and not built yet.</p>
+<p class="sub">Pick a mood and how long you have. Cards that don't fit fade out. Dashed tiles aren't built yet; tap one to read its spec in your concept doc.</p>
 <p class="lbl">Mood</p>
 <div class="chips" id="moods"></div>
 <p class="lbl">Time I have</p>
@@ -72,6 +72,7 @@ var A=[
 ['Writing sprint','','📝',20,60,['Curious','Energised']],
 ['Public speaking','','🎤',5,30,['Energised','Curious','Restless']]
 ];
+var SPEC='https://claude.ai/artifact/Mmc8MWMeyv32BKRaxLy3dE';
 var mood=null,time=null,$=function(s){return document.querySelector(s)};
 function chips(el,items,get,set){el.innerHTML=items.map(function(x){var v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return '<button class="chip" data-v="'+v+'" aria-pressed="'+(get()==v)+'">'+l+'</button>'}).join('');
  el.onclick=function(e){var b=e.target.closest('.chip');if(!b)return;var v=b.dataset.v;set(get()==v?null:v);render()}}
@@ -82,10 +83,10 @@ function render(){
  chips($('#times'),TIMES,function(){return time},function(v){time=v});
  $('#grid').innerHTML=A.map(function(a,k){var fit=(!mood||a[5].indexOf(mood)>=0)&&(!time||+time>=a[3]),
   ic=a[2].indexOf('img:')===0?'<img src="'+a[2].slice(4)+'" alt="">':a[2],
-  meta=a[1]?(a[3]+'–'+a[4]+' min'+(a[6]?' · '+a[6]:'')):'Coming soon',
-  cls='card c'+(k%4+1)+(a[1]?'':' soon')+(fit?'':' fade'),
-  inner='<span class="ic">'+ic+'</span><div><div class="t">'+a[0]+'</div><div class="m">'+meta+'</div></div>';
-  return a[1]?'<a class="'+cls+'" href="'+a[1]+'">'+inner+'</a>':'<div class="'+cls+'" aria-disabled="true">'+inner+'</div>'}).join('')}
+  meta=a[1]?(a[3]+'–'+a[4]+' min'+(a[6]?' · '+a[6]:'')):'Spec only · tap to read',
+  cls='card c'+(k%4+1)+(a[1]?'':' spec')+(fit?'':' fade'),
+  inner=(a[1]?'':'<span class="badge">Spec</span>')+'<span class="ic">'+ic+'</span><div><div class="t">'+a[0]+'</div><div class="m">'+meta+'</div></div>';
+  return a[1]?'<a class="'+cls+'" href="'+a[1]+'">'+inner+'</a>':'<a class="'+cls+'" href="'+SPEC+'" target="_blank" rel="noopener" aria-label="'+a[0]+' spec, opens your concept doc">'+inner+'</a>'}).join('')}
 render();
 })();
 </script>
