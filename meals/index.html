@@ -238,7 +238,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.note){const
  if(t.dataset.shop){dayOf(view).shop[t.dataset.shop]=t.checked;save()}});
 $('#prev').onclick=()=>{view=addD(view,-7);render()};$('#next').onclick=()=>{view=addD(view,7);render()};
 const tab=l=>{$('#planView').hidden=l;$('#logView').hidden=!l;$('#tPlan').setAttribute('aria-pressed',!l);$('#tLog').setAttribute('aria-pressed',l);if(l)renderLog()};
-$('#tPlan').onclick=()=>tab(false);$('#tLog').onclick=()=>tab(true);
+$('#tPlan').onclick=()=>{tab(false);view=ed(Date.now()).d;render();scrollTo(0,0)};$('#tLog').onclick=()=>tab(true);
 /* sheet read-back: rows from any copy of this page fill in days this copy has not seen */
 let SH=[];
 function applySheet(){const latest={};SH.forEach(r=>{if(r.mode!=='Tick'||!r.timerSet)return;latest[r.date+'|'+r.timerSet]=r});
