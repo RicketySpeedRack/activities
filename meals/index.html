@@ -126,6 +126,7 @@ details ol{margin:0;padding-left:22px;color:var(--ink)}details li{padding:3px 0}
 .todo small{color:var(--mute)}
 .ing{margin:6px 0 0;padding-left:22px;line-height:1.45}.ing li{padding:1px 0}
 .mg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}.nut{list-style:none;margin:6px 0 0;padding:0;text-align:right;color:var(--rock);font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;white-space:nowrap}.asm{color:var(--mute);font-size:13px}
+.meals>.meal:first-child{border-top:0;padding-top:0}
 .lead{font-size:17px;font-weight:600;color:var(--rock);margin:2px 0 8px}
 </style>
 <header>
@@ -221,7 +222,7 @@ function renderPlan(){const dd=DAY[parse(view).getUTCDay()],D=dayOf(view);let h=
  if(dd.todo){h+=`<section class="sess todo"><div class="hd"><h2>${esc(dd.todo)}</h2><div class="rule"><i></i><b></b></div></div><div class="lead">${esc(dd.lead)}</div>`;
   if(dd.shop)h+=SHOP.map(([g,items])=>`<div class="blk"><h3>${esc(g)}</h3>${items.map(([n,q],i)=>{const id=g+'|'+n;return `<label><input type="checkbox" data-shop="${esc(id)}"${D.shop[id]?' checked':''}><span>${esc(n)} <small>${esc(q)}</small></span></label>`}).join('')}</div>`).join('');
   h+='</section>'}
- if(dd.meals.length)h+=`<section class="sess"><div class="hd"><h2>Meals</h2><div class="rule"><i></i><b></b></div></div><div class="sub">Tick each meal after you eat it. Write a note first if it changed.</div>${dd.meals.map(m=>mealHTML(m,D)).join('')}</section>`;
+ if(dd.meals.length)h+=`<section class="sess meals">${dd.meals.map(m=>mealHTML(m,D)).join('')}</section>`;
  $('#plan').innerHTML=h}
 const mealName=(k,dowS)=>{const m=(DAY[parse(dowS).getUTCDay()].meals||[]).find(x=>x.k===k);return m?m.when.split(',')[0]:k};
 function logRow(date,k){const D=dayOf(date),st=D.meals[k]||{},pk=D.pick[k],m=(DAY[parse(date).getUTCDay()].meals||[]).find(x=>x.k===k),now=ed(Date.now());
