@@ -100,7 +100,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}td,th{p
 {
 const $=s=>document.querySelector(s);
 const DG='۰۱۲۳۴۵۶۷۸۹',ud=n=>String(n).replace(/\d/g,d=>DG[d]);
-const W='صفر ایک دو تین چار پانچ چھ سات آٹھ نو دس گیارہ بارہ تیرہ چودہ پندرہ سولہ سترہ اٹھارہ انیس بیس اکیس بائیس تئیس چوبیس پچیس چھبیس ستائیس اٹھائیس انتیس تیس اکتیس بتیس تینتیس چونتیس پینتیس چھتیس سینتیس اڑتیس انتالیس چالیس اکتالیس بیالیس تینتالیس چوالیس پینتالیس چھیالیس سینتالیس اڑتالیس انچاس پچاس اکیاون باون ترپن چون پچپن چھپن ستاون اٹھاون انسٹھ ساٹھ اکسٹھ باسٹھ ترسٹھ چونسٹھ پینسٹھ چھیاسٹھ سڑسٹھ اڑسٹھ انہتر ستر اکہتر بہتر تہتر چوہتر پچہتر چھہتر ستتر اٹھہتر اناسی اسی اکیاسی بیاسی تراسی چوراسی پچاسی چھیاسی ستاسی اٹھاسی نواسی نوے اکانوے بانوے ترانوے چورانوے پچانوے چھیانوے ستانوے اٹھانوے ننانوے سو'.split(' ');
+const W='صفر ایک دو تین چار پانچ چھ سات آٹھ نو دس گیارہ بارہ تیرہ چودہ پندرہ سولہ سترہ اٹھارہ انیس بیس اکیس بائیس تئیس چوبیس پچیس چھبیس ستائیس اٹھائیس انتیس تیس اکتیس بتیس تینتیس چونتیس پینتیس چھتیس سینتیس اڑتیس انتالیس چالیس اکتالیس بیالیس تینتالیس چوالیس پینتالیس چھیالیس سینتالیس اڑتالیس انچاس پچاس اکیاون باون ترپن چون پچپن چھپن ستاون اٹھاون انسٹھ ساٹھ اکسٹھ باسٹھ ترسٹھ چوسٹھ پینسٹھ چھیاسٹھ سڑسٹھ اڑسٹھ انہتر ستر اکہتر بہتر تہتر چوہتر پچہتر چھہتر ستتر اٹھہتر اناسی اسی اکیاسی بیاسی تراسی چوراسی پچاسی چھیاسی ستاسی اٹھاسی نواسی نوے اکانوے بانوے ترانوے چورانوے پچانوے چھیانوے ستانوے اٹھانوے ننانوے سو'.split(' ');
 /* Settings that are still proposals: easy to change here */
 const CFG={round:60000,fastMs:1000,inARow:3,learnedToKnow:8,presets:[5]};
 const STEPS=[{a:0,b:30,warm:1},{a:31,b:40,known:1}];for(let a=41;a<=91;a+=10)STEPS.push({a,b:a+9});
@@ -132,6 +132,8 @@ $('#steps').onclick=e=>{const b=e.target.closest('[data-i]');if(b)start(+b.datas
 $('#startB').onclick=()=>start(0);
 
 let G=null,tk=null,last=0,Q=null;
+/* Your voice: clips/001.mp3 to clips/100.mp3, file number = number spoken. A missing file just stays silent. */
+const AU={};function say(k,cb){let done=false;const fin=()=>{if(done)return;done=true;cb&&cb()};const n=String(k).padStart(3,'0');let a=AU[k];if(!a){a=new Audio('clips/'+n+'.mp3');a.preload='auto';AU[k]=a}if(a.error){fin();return}a.onended=fin;a.onerror=fin;try{a.currentTime=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(fin);setTimeout(fin,4000)}
 let AC=null;function beep(){try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}try{if(!AC)return;[0,0.35,0.7].forEach(o=>{const g=AC.createGain(),x=AC.createOscillator();x.frequency.value=880;g.gain.setValueAtTime(0.3,AC.currentTime+o);g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+o+0.3);x.connect(g).connect(AC.destination);x.start(AC.currentTime+o);x.stop(AC.currentTime+o+0.3)})}catch(e){}}
 function start(i){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}G={up:false,i,ri:0,rounds:[],sr:S.timer?S.timer*60000:null,rr:0,el:0,paused:false,t0:Date.now(),right:0,total:0,fresh:[],miss:new Set(),done:[]};
  setStep();show('run');last=performance.now();clearInterval(tk);tk=setInterval(tick,100);$('#pauseB').textContent='وقفہ'}
@@ -143,21 +145,22 @@ function tick(){const now=performance.now(),dt=now-last;last=now;if(G.paused)ret
  $('#rbar').style.width=Math.max(0,G.rr/CFG.round*100)+'%';
  if(G.sr!==null&&G.sr<=0&&!G.up){G.up=true;beep()}
  if(G.rr<=0){G.ri++;if(G.ri<G.rounds.length)return round();G.i++;if(G.i>=STEPS.length)return end();setStep()}}
-$('#pauseB').onclick=()=>{G.paused=!G.paused;$('#pauseB').textContent=G.paused?'جاری':'وقفہ';if(!G.paused&&Q)Q.t0=performance.now()};
+$('#pauseB').onclick=()=>{G.paused=!G.paused;$('#pauseB').textContent=G.paused?'جاری':'وقفہ';if(!G.paused&&Q&&Q.t0)Q.t0=performance.now()};
 $('#stopB').onclick=()=>end();
 
 function list(){Q=null;const st=STEPS[G.i];$('#view').innerHTML=`<div class="grid">${range(st).map(k=>`<div><span class="num">${ud(k)}</span><span class="u">${W[k]}</span></div>`).join('')}</div>`}
 function flash(){const st=STEPS[G.i];const k=shuf(range(st))[0];Q=null;if(N(k).s===0)N(k).s=1;
  $('#view').innerHTML=`<div class="card"><span class="num">${ud(k)}</span><div class="u" id="fw"></div><button id="rev">دیکھیں</button><div class="mark hide" id="fm"><button data-v="1" style="color:var(--ok)">✓</button><button data-v="0" style="color:var(--bad)">✗</button></div></div>`;
- $('#rev').onclick=()=>{$('#fw').textContent=W[k];$('#rev').classList.add('hide');$('#fm').classList.remove('hide')};
+ $('#rev').onclick=()=>{$('#fw').textContent=W[k];say(k);$('#rev').classList.add('hide');$('#fm').classList.remove('hide')};
  $('#fm').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;G.total++;if(b.dataset.v==='1')G.right++;else G.miss.add(k);save();flash()}}
 function game(){const st=STEPS[G.i],r=range(st);
  const pool=shuf(r).sort((x,y)=>(N(x).s===2)-(N(y).s===2));const k=pool[0];
  const opts=shuf([k,...shuf(r.filter(x=>x!==k)).slice(0,5)]);
- Q={k,t0:performance.now(),lock:false};
+ Q={k,t0:null,lock:false};
  const slots=[[8,10],[38,4],[68,12],[14,52],[46,60],[74,48]];
  $('#view').innerHTML=`<div class="say u">${W[k]}</div><div class="sky">${opts.map((o,i)=>`<button class="bub num" data-k="${o}" style="right:${slots[i][0]+Math.random()*4}%;top:${slots[i][1]+Math.random()*6}%;animation-delay:${i*.4}s">${ud(o)}</button>`).join('')}</div>`;
- $('#view .sky').onclick=e=>{const b=e.target.closest('.bub');if(!b||Q.lock||G.paused)return;const ms=performance.now()-Q.t0,ok=+b.dataset.k===k,n=N(k);G.total++;
+ const q=Q;say(k,()=>{if(Q===q&&!q.t0)q.t0=performance.now()});
+ $('#view .sky').onclick=e=>{const b=e.target.closest('.bub');if(!b||Q.lock||G.paused)return;const ms=Q.t0?performance.now()-Q.t0:0,ok=+b.dataset.k===k,n=N(k);G.total++;
   if(ok){G.right++;b.classList.add('ok');if(ms<=CFG.fastMs){n.st++;n.m=0;if(n.st>=CFG.inARow&&n.s!==2){n.s=2;G.fresh.push(k)}}else{n.st=0;if(n.s===2&&++n.m>=2){n.s=1;n.m=0}}}
   else{b.classList.add('no');n.st=0;G.miss.add(k);if(n.s===2&&++n.m>=2){n.s=1;n.m=0}if(n.s===0)n.s=1}
   Q.lock=true;save();setTimeout(()=>{if(G&&G.rounds[G.ri]==='game')game()},ok?350:700)}}
