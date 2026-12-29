@@ -35,7 +35,7 @@ h1{font-size:24px;margin:0 0 4px}
 </head>
 <body>
 <div class="wrap">
-<h1>Whatcha feelin'</h1>
+<div style="display:flex;align-items:center;gap:10px"><h1 style="flex:1">Whatcha feelin'</h1><span id="feSlot"></span></div>
 <p class="sub">Pick a mood and how long you have. Cards that don't fit fade out. Dashed tiles aren't built yet; tap one to read its spec in your concept doc.</p>
 <p class="lbl">Mood</p>
 <div class="chips" id="moods"></div>
@@ -92,5 +92,7 @@ function render(){
 render();
 })();
 </script>
+<script src="sync.js"></script>
+<script src="fe.js" data-page="Launcher"></script>
 </body>
 </html>
