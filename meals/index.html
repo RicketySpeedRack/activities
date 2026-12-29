@@ -164,6 +164,9 @@ details ol{margin:0;padding-left:22px;color:var(--ink)}details li{padding:3px 0}
         <li>Salmon dinner down to 100 g (saves about 60 calories).</li>
         <li>Calcium is still short on Thursday (830 mg) and Friday (870 mg).</li>
       </ul>
+      <ul class="ing" id="ideas"></ul>
+      <textarea id="ideaT" placeholder="Type an idea"></textarea>
+      <div class="ate"><button class="y" id="ideaAdd" aria-pressed="true">Add</button></div>
     </section>
   </div>
   <div id="logView" hidden>
@@ -272,7 +275,12 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.note){const
  if(t.dataset.shop){dayOf(view).shop[t.dataset.shop]=t.checked;save()}});
 $('#prev').onclick=()=>{view=addD(view,-7);render()};$('#next').onclick=()=>{view=addD(view,7);render()};
 const tab=w=>{w=w===true?'log':w||'plan';[['plan','#planView','#tPlan'],['log','#logView','#tLog'],['fut','#futView','#tFut']].forEach(([n,v,b])=>{$(v).hidden=w!==n;$(b).setAttribute('aria-pressed',w===n)});if(w==='log')renderLog()};
-$('#tFut').onclick=()=>{tab('fut');scrollTo(0,0)};
+$('#tFut').onclick=()=>{tab('fut');renderIdeas();scrollTo(0,0)};
+function renderIdeas(){const L=[...(S.ideas||[])];SH.forEach(r=>{if(r.mode==='Idea'&&r.details&&!L.some(x=>x.id===r.id))L.push({id:r.id,t:r.details,d:r.date})});
+ L.sort((a,b)=>a.id<b.id?-1:1);$('#ideas').innerHTML=L.map(x=>`<li>${esc(x.t)}</li>`).join('')}
+$('#ideaAdd').onclick=()=>{const t=$('#ideaT').value.trim();if(!t)return;const n=ed(Date.now()),id='meals-idea-'+Date.now();
+ (S.ideas||(S.ideas=[])).push({id,t,d:n.d});save();$('#ideaT').value='';renderIdeas();
+ window.toSheet&&toSheet({date:n.d,page:'Meals',start:n.t,end:'',min:'',mode:'Idea',timerSet:'future-edit',result:'',details:t,notes:'',id})};
 $('#tPlan').onclick=()=>{tab(false);view=ed(Date.now()).d;render();scrollTo(0,0)};$('#tLog').onclick=()=>tab(true);
 /* sheet read-back: rows from any copy of this page fill in days this copy has not seen */
 let SH=[];
@@ -281,7 +289,7 @@ function applySheet(){const latest={};SH.forEach(r=>{if(r.mode!=='Tick'||!r.time
 function renderLog(){const rows=[];Object.entries(S.days).forEach(([d,D])=>Object.entries(D.meals||{}).forEach(([k,st])=>{if(st.ate===undefined)return;const pk=D.pick&&D.pick[k];rows.push([d,k,st,pk])}));
  rows.sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0);
  $('#rows').innerHTML=rows.length?rows.map(([d,k,st,pk])=>`<tr><td>${esc(parse(d).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}))}</td><td>${esc(mealName(k,d))}</td><td>${esc(optOf((DAY[parse(d).getUTCDay()].meals||[]).find(x=>x.k===k),pk))}</td><td>${esc(RES[A(st)]||'')}</td><td>${esc(st.note||'')}</td></tr>`).join(''):'<tr><td colspan="5">No meals ticked yet.</td></tr>'}
-addEventListener('load',()=>window.sheetLog&&sheetLog('Meals',r=>{SH=r;applySheet();renderPlan();if(!$('#logView').hidden)renderLog()}));
+addEventListener('load',()=>window.sheetLog&&sheetLog('Meals',r=>{SH=r;applySheet();renderPlan();renderIdeas();if(!$('#logView').hidden)renderLog()}));
 function render(){renderDays();renderPlan()}
 render();
 }
