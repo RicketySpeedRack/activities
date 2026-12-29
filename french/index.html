@@ -60,7 +60,7 @@ label{display:grid;gap:4px;font-size:15px;color:var(--soft)}label>*{color:var(--
 <div class="row" style="flex-wrap:nowrap"><b id="tclk" style="font:400 30px/1 'Lilita One',sans-serif;color:var(--main);flex:0 0 auto;font-variant-numeric:tabular-nums">0:00</b><button id="tgo" style="flex:1">Start</button><button id="tpa" style="flex:1" disabled>Pause</button><button id="tst" style="flex:1" disabled>Stop</button></div>
 <div class="row" id="tchips" style="gap:6px"><button data-t="0" class="txt" style="text-decoration:none;font-weight:700">Start/Stop</button><button data-t="5" class="txt">5 min</button><button data-t="10" class="txt">10 min</button><button data-t="15" class="txt">15 min</button></div>
 <p class="soft" id="syncL" style="margin:0"></p></div>
-<section id="home"><h1>French vocabulary balloon</h1><p id="intro" class="soft"></p><div id="stats" class="stats"></div><button class="go" id="fly"></button>
+<section id="home"><h1>French vocabulary balloon</h1><div id="feSlot" style="margin:6px 0 10px"></div><p id="intro" class="soft"></p><div id="stats" class="stats"></div><button class="go" id="fly"></button>
 <div class="row" id="set"><label>Theme<select id="theme"></select></label><label>Level<select id="lvl"></select></label></div><div class="row"><button id="toWords">My words</button><button id="recheck">Redo level check</button></div></section>
 <section id="play" hidden></section>
 <section id="words" hidden><div class="row"><h2>My words</h2><button class="txt" id="back">Back</button></div>
@@ -402,4 +402,5 @@ hot?.snapshot?.(()=>({G}));
 home();if(hot?.ready)hot.ready(d=>{if(d?.G)boot(d)});else if(hot?.data)boot(hot.data);
 }
 </script>
-<script src="sync.js"></script></body></html>
+<script src="sync.js"></script>
+<script src="../fe.js" data-page="French"></script></body></html>

@@ -16,7 +16,8 @@ function init(){
  var slot=document.getElementById('feSlot');if(slot)slot.appendChild(btn);else{btn.style.cssText='position:fixed;right:12px;bottom:12px;z-index:9;background:#fff;color:#222';document.body.appendChild(btn)}
  var pan=document.createElement('section');pan.className='fe-pan';pan.hidden=true;
  pan.innerHTML='<h2>Future Edits</h2><p>Ideas to change later. Nothing here is built yet.</p><ul class="fe-list"></ul><textarea placeholder="Type an idea"></textarea><button class="fe-add" type="button">Add</button>';
- (document.getElementById('fePanel')||(slot?(document.querySelector('.wrap')||document.body):document.body)).appendChild(pan);
+ var fp=document.getElementById('fePanel'),mn=document.querySelector('main'),hd=slot&&slot.closest('header');
+ if(fp)fp.appendChild(pan);else if(mn)mn.insertBefore(pan,mn.firstChild);else if(hd)hd.parentNode.insertBefore(pan,hd.nextSibling);else if(slot)slot.parentNode.insertBefore(pan,slot.nextSibling);else document.body.appendChild(pan);
  var ul=pan.querySelector('ul'),ta=pan.querySelector('textarea');
  function render(){var L=load();SH.forEach(function(r){if(r.details&&!L.some(function(x){return x.id===r.id}))L.push({id:r.id,t:r.details})});
   L.sort(function(a,b){return a.id<b.id?-1:1});ul.innerHTML=L.length?L.map(function(x){return'<li>'+esc(x.t)+'</li>'}).join(''):'<li style="list-style:none;margin-left:-20px;opacity:.7">No ideas yet.</li>'}
