@@ -119,6 +119,7 @@ details ol{margin:0;padding-left:22px;color:var(--ink)}details li{padding:3px 0}
 .ate{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .ate button{min-height:40px;padding:0 12px;background:var(--soft);color:var(--rock);border:1px solid var(--line);font-weight:600}
 .ate button[aria-pressed=true].y{background:#1f7a46;color:#fff;border-color:#1f7a46}
+.ate button[aria-pressed=true].x{background:var(--mute);color:#fff;border-color:var(--mute)}
 .ate button[aria-pressed=true].n{background:var(--cran);color:var(--chalk);border-color:var(--cran)}
 .meal textarea{width:100%;min-height:56px;margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);resize:vertical}
 .todo label{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -144,7 +145,7 @@ details ol{margin:0;padding-left:22px;color:var(--ink)}details li{padding:3px 0}
     </div>
     <div class="days" id="days" role="group" aria-label="Days of the week"></div>
     <div class="wk" id="wk"></div>
-    <p id="syncL" style="color:#D9CCD6;font-size:14px;margin:8px 0 0"></p>
+    <div style="display:flex;align-items:flex-end;gap:8px;margin-top:8px"><p id="syncL" style="color:#D9CCD6;font-size:14px;margin:0;flex:1"></p><div class="tabs"><button id="tFut" aria-pressed="false">Future Edits</button></div></div>
   </div>
 </header>
 <main class="wrap">
@@ -154,10 +155,21 @@ details ol{margin:0;padding-left:22px;color:var(--ink)}details li{padding:3px 0}
       <div id="rules"></div>
     </section>
   </div>
+  <div id="futView" hidden>
+    <section class="sess"><div class="hd"><h2>Future Edits</h2><div class="rule"><i></i><b></b></div></div>
+      <div class="sub">Ideas to try later. None of these are in the plan yet.</div>
+      <ul class="ing">
+        <li>Consider soybeans instead of red kidney beans at breakfast. Per 50 g cooked: about 1 mg more iron, 4 g more protein and 20 more calories (general estimates).</li>
+        <li>Rename the iron porridge “Meethi Khichdi” and add 5 g maple syrup to it.</li>
+        <li>Salmon dinner down to 100 g (saves about 60 calories).</li>
+        <li>Calcium is still short on Thursday (830 mg) and Friday (870 mg).</li>
+      </ul>
+    </section>
+  </div>
   <div id="logView" hidden>
     <section class="sess"><div class="hd"><h2>Log</h2><div class="rule"><i></i><b></b></div></div>
       <div class="sub">Each meal you ticked, newest first.</div>
-      <table><thead><tr><th>Day</th><th>Meal</th><th>Ate</th><th>Notes</th></tr></thead><tbody id="rows"></tbody></table>
+      <table><thead><tr><th>Day</th><th>Meal</th><th>Option</th><th>Ate</th><th>Notes</th></tr></thead><tbody id="rows"></tbody></table>
     </section>
   </div>
 </main>
@@ -177,7 +189,7 @@ const P1={k:'part1',when:'Dinner part one, 4:30 PM',name:'Iron porridge',text:['
 const P2=t=>({add:EVE,k:'part2',when:'Dinner part two, '+t,name:'Vegetable-heavy, with the rest of the day\u2019s protein',pick:DIN});
 const VEG=['Broccoli','Cauliflower','Zucchini','Bell peppers','Carrots','Celery','Green beans','Bok choy','Brussels sprouts','Asparagus','Mushrooms'];
 const SHOP=[['Protein',[['Lean ground beef','300 g'],['Boneless chicken thighs','750 g'],['Salmon','1 fillet, 130 g'],['Sardines with bones','1 can'],['Clams','275 g a week (25 g at each weekday breakfast and dinner, plus Sunday dinner)'],['Eggs','6'],['Liquid egg whites','600 g'],['Plain 0% Greek yogurt','1.2 kg'],['Skim milk','1.2 L (half cup at lunch and in each porridge bowl)']]],
- ['Produce',[['Avocado','1 large (30 g each weekday)'],['Sweet potato','2'],['Spinach','1 pack, frozen'],['Bell peppers','4'],['Zucchini','2'],['Cauliflower','1 head'],['Roasting veg','From the interchangeable veg list'],['Raspberries','500 g, frozen'],['Frozen peas','150 g (check your freezer)'],['Frozen corn','150 g (check your freezer)'],['Kiwi','5'],['Oranges','4'],['Bananas','2'],['Lemons','2']]],
+ ['Produce',[['Avocado','1 large (30 g each weekday)'],['Sweet potato','2'],['Spinach','1 pack, frozen'],['Bell peppers','4'],['Zucchini','2'],['Cauliflower','1 head'],['Roasting veg','From the interchangeable veg list'],['Raspberries','500 g, frozen'],['Frozen peas','150 g'],['Frozen corn','150 g'],['Kiwi','5'],['Oranges','4'],['Bananas','2'],['Lemons','2']]],
  ['Pantry (check before buying)',[['Red kidney beans','1 can'],['Seeds','Chia, ground flax, sunflower and pumpkin seeds'],['Almonds','100 almonds (20 each weekday)'],['Seaweed','5 packs Jayone seasoned roasted seaweed'],['Porridge mix','Mung beans, urad dal, teff, quinoa, buckwheat (80 g dry a week: 4 bowls of 20 g)'],['Olive oil','']]],
  ['Friday treat',[['Whichever you pick','Gluten-free buns and potatoes for burgers, gluten-free tortillas for shawarma, or corn chips, salsa and cheese for nachos.']]]];
 /* day of week: 0 Sun .. 6 Sat */
@@ -218,12 +230,14 @@ const SEA='1 pack Jayone seasoned roasted seaweed (5 g), crumbled on top';
 const addN=(a,b)=>a.map((v,i)=>Math.round((v+b[i])*10)/10);
 const two=(ing,nk,add)=>{if(add&&Array.isArray(ing))ing=[...ing,...add.map(a=>a[0])];if(!nk||!NUT[nk])return fmt(ing);let n=NUT[nk];(add||[]).forEach(a=>n=addN(n,NUT[a[1]]));return `<div class="mg">${fmt(ing)}<ul class="nut"><li>${n[0]} cal</li><li>${n[1]} g protein</li><li>${n[2]} g carbs</li><li>${n[3]} g fat</li><li>${n[4]} g fiber</li><li>${n[5]} mg iron</li><li>${n[6]} mg calcium</li><li>${n[7]} mg vitamin E</li><li>${n[8]} mcg iodine</li></ul></div>`};
 const note=x=>'';
+const RES={y:'Ate as planned',n:'Not as planned',x:'Didn\u2019t eat'},A=st=>st.ate===true?'y':st.ate===false?'n':st.ate;
+const optOf=(m,pk)=>m?(m.pick?(pk?m.pick[pk][0]:''):m.name):'';
 function mealHTML(m,D){const st=D.meals[m.k]||{},pk=D.pick[m.k];let body='';
  if(m.pick){body=`<div class="picks">${Object.entries(m.pick).map(([k,v])=>`<button data-pick="${m.k}" data-v="${k}" aria-pressed="${pk===k}">${esc(v[0])}</button>`).join('')}</div>`+(pk?(m.pick[pk][2]?`<div class="msub">${esc(m.pick[pk][2])}</div>`:'')+two(m.pick[pk][1],m.pick[pk][3],m.add):`<p style="color:var(--mute)">Pick one to see what goes in it.</p>`)}
  else body=two(m.text,m.nut,m.add);
  return `<div class="meal"><div class="when">${esc(m.when)}</div><b>${esc(m.name)}</b>${m.tip?`<div class="msub">${esc(m.tip)}</div>`:''}${m.sub?`<div class="msub">${esc(m.sub)}</div>`:''}${body}
  <textarea data-note="${m.k}" placeholder="Notes">${esc(st.note||'')}</textarea>
- <div class="ate"><button class="y" data-ate="${m.k}" data-v="1" aria-pressed="${st.ate===true}">Ate as planned</button><button class="n" data-ate="${m.k}" data-v="0" aria-pressed="${st.ate===false}">Not as planned</button></div></div>`}
+ <div class="ate">${Object.entries(RES).map(([v,t])=>`<button class="${v}" data-ate="${m.k}" data-v="${v}" aria-pressed="${A(st)===v}">${t}</button>`).join('')}</div></div>`}
 function renderPlan(){const dd=DAY[parse(view).getUTCDay()],D=dayOf(view);let h='';
  if(dd.todo){h+=`<section class="sess todo"><div class="hd"><h2>${esc(dd.todo)}</h2><div class="rule"><i></i><b></b></div></div><div class="lead">${esc(dd.lead)}</div>`;
   if(dd.shop)h+=SHOP.map(([g,items])=>`<div class="blk"><h3>${esc(g)}</h3>${items.map(([n,q],i)=>{const id=g+'|'+n;return `<label><input type="checkbox" data-shop="${esc(id)}"${D.shop[id]?' checked':''}><span>${esc(n)} <small>${esc(q)}</small></span></label>`}).join('')}</div>`).join('');
@@ -245,27 +259,28 @@ function totHTML(dd,D){const t=[0,0,0,0,0,0,0,0,0],miss=[];let free=false;
 const vegHTML=()=>`<section class="sess"><div class="hd"><h2>Interchangeable veg</h2><div class="rule"><i></i><b></b></div></div><div class="sub">Swap any of these into “roasted veg” by season, sale or mood.</div><ul class="ing">${VEG.map(v=>`<li>${esc(v)}</li>`).join('')}</ul></section>`;
 const mealName=(k,dowS)=>{const m=(DAY[parse(dowS).getUTCDay()].meals||[]).find(x=>x.k===k);return m?m.when.split(',')[0]:k};
 function logRow(date,k){const D=dayOf(date),st=D.meals[k]||{},pk=D.pick[k],m=(DAY[parse(date).getUTCDay()].meals||[]).find(x=>x.k===k),now=ed(Date.now());
- const label=m?(m.when.split(',')[0]+' \u00b7 '+(m.pick&&pk?m.pick[pk][0]:m.name)):k,res=st.ate?'Ate as planned':'Not as planned';
+ const opt=optOf(m,pk),label=m?(m.when.split(',')[0]+' \u00b7 Option: '+(opt||'none picked')):k,res=RES[A(st)];
  const h=[...(res+'|'+(st.note||'')+'|'+(pk||''))].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36);
  window.toSheet&&toSheet({date,page:'Meals',start:now.t,end:'',min:'',mode:'Tick',timerSet:k,result:res,details:label,notes:st.note||'',id:'meals-'+date+'-'+k+'-'+h})}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.d){view=b.dataset.d;render();return}
  const D=dayOf(view);
  if(b.dataset.pick){D.pick[b.dataset.pick]=b.dataset.v;save();renderPlan();if(D.meals[b.dataset.pick]&&D.meals[b.dataset.pick].ate!==undefined)logRow(view,b.dataset.pick);return}
- if(b.dataset.ate){const k=b.dataset.ate,st=D.meals[k]||(D.meals[k]={});st.ate=b.dataset.v==='1';const ta=document.querySelector(`textarea[data-note="${k}"]`);if(ta)st.note=ta.value.trim();save();renderPlan();logRow(view,k);return}});
+ if(b.dataset.ate){const k=b.dataset.ate,st=D.meals[k]||(D.meals[k]={});st.ate=b.dataset.v;const ta=document.querySelector(`textarea[data-note="${k}"]`);if(ta)st.note=ta.value.trim();save();renderPlan();logRow(view,k);return}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.note){const st=dayOf(view).meals[t.dataset.note]||(dayOf(view).meals[t.dataset.note]={});st.note=t.value;save()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.note){const k=t.dataset.note,st=dayOf(view).meals[k];if(st&&st.ate!==undefined){st.note=t.value.trim();save();logRow(view,k)}}
  if(t.dataset.shop){dayOf(view).shop[t.dataset.shop]=t.checked;save()}});
 $('#prev').onclick=()=>{view=addD(view,-7);render()};$('#next').onclick=()=>{view=addD(view,7);render()};
-const tab=l=>{$('#planView').hidden=l;$('#logView').hidden=!l;$('#tPlan').setAttribute('aria-pressed',!l);$('#tLog').setAttribute('aria-pressed',l);if(l)renderLog()};
+const tab=w=>{w=w===true?'log':w||'plan';[['plan','#planView','#tPlan'],['log','#logView','#tLog'],['fut','#futView','#tFut']].forEach(([n,v,b])=>{$(v).hidden=w!==n;$(b).setAttribute('aria-pressed',w===n)});if(w==='log')renderLog()};
+$('#tFut').onclick=()=>{tab('fut');scrollTo(0,0)};
 $('#tPlan').onclick=()=>{tab(false);view=ed(Date.now()).d;render();scrollTo(0,0)};$('#tLog').onclick=()=>tab(true);
 /* sheet read-back: rows from any copy of this page fill in days this copy has not seen */
 let SH=[];
 function applySheet(){const latest={};SH.forEach(r=>{if(r.mode!=='Tick'||!r.timerSet)return;latest[r.date+'|'+r.timerSet]=r});
- Object.values(latest).forEach(r=>{const D=dayOf(r.date),st=D.meals[r.timerSet];if(st&&st.ate!==undefined)return;D.meals[r.timerSet]={ate:r.result==='Ate as planned',note:r.notes||''}});}
+ Object.values(latest).forEach(r=>{const D=dayOf(r.date),st=D.meals[r.timerSet];if(st&&st.ate!==undefined)return;const v=Object.keys(RES).find(c=>RES[c]===r.result)||(r.result==='Didn\'t eat'?'x':'n');D.meals[r.timerSet]={ate:v,note:r.notes||''};const o=String(r.details||'').split('Option: ')[1],mm=(DAY[parse(r.date).getUTCDay()].meals||[]).find(x=>x.k===r.timerSet);if(o&&mm&&mm.pick&&!D.pick[r.timerSet]){const e=Object.entries(mm.pick).find(([,v])=>v[0]===o);if(e)D.pick[r.timerSet]=e[0]}});}
 function renderLog(){const rows=[];Object.entries(S.days).forEach(([d,D])=>Object.entries(D.meals||{}).forEach(([k,st])=>{if(st.ate===undefined)return;const pk=D.pick&&D.pick[k];rows.push([d,k,st,pk])}));
  rows.sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0);
- $('#rows').innerHTML=rows.length?rows.map(([d,k,st])=>`<tr><td>${esc(parse(d).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}))}</td><td>${esc(mealName(k,d))}</td><td>${st.ate?'Yes':'No'}</td><td>${esc(st.note||'')}</td></tr>`).join(''):'<tr><td colspan="4">No meals ticked yet.</td></tr>'}
+ $('#rows').innerHTML=rows.length?rows.map(([d,k,st,pk])=>`<tr><td>${esc(parse(d).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}))}</td><td>${esc(mealName(k,d))}</td><td>${esc(optOf((DAY[parse(d).getUTCDay()].meals||[]).find(x=>x.k===k),pk))}</td><td>${esc(RES[A(st)]||'')}</td><td>${esc(st.note||'')}</td></tr>`).join(''):'<tr><td colspan="5">No meals ticked yet.</td></tr>'}
 addEventListener('load',()=>window.sheetLog&&sheetLog('Meals',r=>{SH=r;applySheet();renderPlan();if(!$('#logView').hidden)renderLog()}));
 function render(){renderDays();renderPlan()}
 render();
