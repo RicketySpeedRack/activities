@@ -158,13 +158,8 @@ details ol{margin:0;padding-left:22px;color:var(--ink)}details li{padding:3px 0}
   <div id="futView" hidden>
     <section class="sess"><div class="hd"><h2>Future Edits</h2><div class="rule"><i></i><b></b></div></div>
       <div class="sub">Ideas to try later. None of these are in the plan yet.</div>
-      <ul class="ing">
-        <li>Consider soybeans instead of red kidney beans at breakfast. Per 50 g cooked: about 1 mg more iron, 4 g more protein and 20 more calories (general estimates).</li>
-        <li>Rename the iron porridge “Meethi Khichdi” and add 5 g maple syrup to it.</li>
-        <li>Salmon dinner down to 100 g (saves about 60 calories).</li>
-        <li>Calcium is still short on Thursday (830 mg) and Friday (870 mg).</li>
-      </ul>
       <ul class="ing" id="ideas"></ul>
+      <button id="ideaClr" hidden style="min-height:36px;margin:0 0 10px;color:var(--cran);border:1px solid var(--cran);background:transparent;border-radius:8px;padding:0 12px;font:inherit;font-size:13px">Clear all</button>
       <textarea id="ideaT" placeholder="Type an idea"></textarea>
       <div class="ate"><button class="y" id="ideaAdd" aria-pressed="true">Add</button></div>
     </section>
@@ -276,8 +271,15 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.note){const
 $('#prev').onclick=()=>{view=addD(view,-7);render()};$('#next').onclick=()=>{view=addD(view,7);render()};
 const tab=w=>{w=w===true?'log':w||'plan';[['plan','#planView','#tPlan'],['log','#logView','#tLog'],['fut','#futView','#tFut']].forEach(([n,v,b])=>{$(v).hidden=w!==n;$(b).setAttribute('aria-pressed',w===n)});if(w==='log')renderLog()};
 $('#tFut').onclick=()=>{tab('fut');renderIdeas();scrollTo(0,0)};
-function renderIdeas(){const L=[...(S.ideas||[])];SH.forEach(r=>{if(r.mode==='Idea'&&r.details&&!L.some(x=>x.id===r.id))L.push({id:r.id,t:r.details,d:r.date})});
- L.sort((a,b)=>a.id<b.id?-1:1);$('#ideas').innerHTML=L.map(x=>`<li>${esc(x.t)}</li>`).join('')}
+const FIXED=[{id:'meals-fixed-1',t:'Consider soybeans instead of red kidney beans at breakfast. Per 50 g cooked: about 1 mg more iron, 4 g more protein and 20 more calories (general estimates).'},{id:'meals-fixed-2',t:'Rename the iron porridge \u201cMeethi Khichdi\u201d and add 5 g maple syrup to it.'},{id:'meals-fixed-3',t:'Salmon dinner down to 100 g (saves about 60 calories).'},{id:'meals-fixed-4',t:'Calcium is still short on Thursday (830 mg) and Friday (870 mg).'}];
+function curIdeas(){const R=[...(S.ideasGone||[])];SH.forEach(r=>{if(r.mode==='IdeaRemoved'&&r.details)R.push(r.details)});const L=[...FIXED,...(S.ideas||[])];SH.forEach(r=>{if(r.mode==='Idea'&&r.details&&!L.some(x=>x.id===r.id))L.push({id:r.id,t:r.details,d:r.date})});
+ return L.filter(x=>!R.includes(x.id)).sort((a,b)=>(a.id.startsWith('meals-fixed')?'0':'1')+a.id<(b.id.startsWith('meals-fixed')?'0':'1')+b.id?-1:1)}
+function renderIdeas(){const L=curIdeas();$('#ideaClr').hidden=L.length<2;
+ $('#ideas').innerHTML=L.length?L.map(x=>`<li style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><span>${esc(x.t)}</span><button data-del="${esc(x.id)}" style="min-height:32px;padding:0 10px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit">Delete</button></li>`).join(''):'<li style="list-style:none;color:var(--mute)">No ideas yet.</li>'}
+function removeIdeas(ids){S.ideasGone=[...new Set([...(S.ideasGone||[]),...ids])];S.ideas=(S.ideas||[]).filter(x=>!ids.includes(x.id));save();const n=ed(Date.now());
+ ids.forEach(id=>window.toSheet&&toSheet({date:n.d,page:'Meals',start:n.t,end:'',min:'',mode:'IdeaRemoved',timerSet:'future-edit',result:'',details:id,notes:'',id:'rm-'+id}));renderIdeas()}
+$('#ideas').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b&&confirm('Delete this idea?'))removeIdeas([b.dataset.del])});
+$('#ideaClr').onclick=()=>{const L=curIdeas();if(L.length&&confirm('Clear all '+L.length+' ideas?'))removeIdeas(L.map(x=>x.id))};
 $('#ideaAdd').onclick=()=>{const t=$('#ideaT').value.trim();if(!t)return;const n=ed(Date.now()),id='meals-idea-'+Date.now();
  (S.ideas||(S.ideas=[])).push({id,t,d:n.d});save();$('#ideaT').value='';renderIdeas();
  window.toSheet&&toSheet({date:n.d,page:'Meals',start:n.t,end:'',min:'',mode:'Idea',timerSet:'future-edit',result:'',details:t,notes:'',id})};
