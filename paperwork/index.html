@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperwork</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#6b665e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Paperwork">
+<link rel="stylesheet" href="../act.css"></head><body><div class="wrap">
+<header><h1 id="title"></h1><div id="feSlot" style="margin:6px 0 10px"></div><p class="sub" id="sub"></p></header>
+<main>
+<div class="tbar"><div class="chips" id="chips"></div><div class="clock" id="clock">0:00</div><p class="state" id="state" aria-live="polite"></p>
+<div class="ctl"><button class="go" id="go">Start</button><button class="stop" id="stopB" disabled>Stop</button></div>
+<textarea id="note" placeholder="Notes: how it went, how it felt (saved when you tap Stop)"></textarea></div>
+<div id="content"></div>
+<h2>Log</h2><div id="logT"></div><p class="lbl" id="syncL"></p>
+</main></div>
+<script>window.ACT={"page": "Paperwork", "presets": [5, 10], "intro": "Take a stack of paper. Tap one button for each sheet."};
+
+var B=[['f','File it','Keep the paper; put it in its folder'],['s','Scan then shred','Scan it to your Drive, then shred'],['a','Needs action','Put it in the action pile; add it to your task list']];
+function c(api){api.S.c=api.S.c||{f:0,s:0,a:0};return api.S.c}
+ACT.onStart=function(api){api.S.c={f:0,s:0,a:0};api.save()};
+ACT.render=function(api){var n=c(api),on=api.started();
+ api.el.innerHTML='<div class="card"><div class="row">'+B.map(function(b){return'<button data-b="'+b[0]+'"'+(on?'':' disabled')+'>'+b[1]+'</button>'}).join('')+'</div>'+
+ '<div class="cnt"><div><b>'+(n.f+n.s+n.a)+'</b><span class="lbl">sorted</span></div>'+B.map(function(b){return'<div><b>'+n[b[0]]+'</b><span class="lbl">'+b[1].toLowerCase()+'</span></div>'}).join('')+'</div>'+
+ (on?'':'<p class="lbl" style="text-align:center;margin:8px 0 0">Tap Start to begin counting.</p>')+'<p style="text-align:right;margin:6px 0 0"><button data-b="undo" style="min-height:36px"'+(on&&n.last?'':' disabled')+'>Undo last tap</button></p></div>'+
+ '<ul class="plain">'+B.map(function(b){return'<li><b>'+b[1]+':</b> '+b[2]+'</li>'}).join('')+'</ul>'};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-b]');if(!b)return;var api=window.ACTAPI,n=c(api);
+ if(b.dataset.b==='undo'){if(n.last){n[n.last]=Math.max(0,n[n.last]-1);n.last=null}}else{n[b.dataset.b]++;n.last=b.dataset.b}api.save();api.refresh()});
+ACT.result=function(api){var n=c(api);return{result:(n.f+n.s+n.a)+' sorted',details:n.f+' filed, '+n.s+' scanned and shredded, '+n.a+' need action'}};
+
+</script>
+<script>(function(){var o=window.ACT.render;window.ACT.render=function(api){window.ACTAPI=api;o&&o(api)}})();</script>
+<script src="../sync.js"></script><script src="../act.js"></script><script src="../fe.js" data-page="Paperwork"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body></html>
