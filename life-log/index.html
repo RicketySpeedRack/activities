@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What are you doing?</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#3f6e8c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Life Log">
+<link rel="stylesheet" href="tile.css"></head><body><div class="wrap">
+<header style="display:flex;align-items:center;gap:10px"><h1 style="flex:1">What are you doing?</h1><span id="feSlot"></span></header>
+<p class="sub">Tap what you're starting. Each session logs to your sheet.</p>
+<main><div class="grid"><a class="tile" href="reset/"><span aria-hidden="true">🧺</span><b>Reset</b></a><a class="tile" href="shower/"><span aria-hidden="true">🚿</span><b>Shower</b></a><a class="tile" href="floors/"><span aria-hidden="true">🧹</span><b>Floors</b></a><a class="tile" href="laundry/"><span aria-hidden="true">👕</span><b>Laundry</b></a><a class="tile" href="bathroom/"><span aria-hidden="true">🛁</span><b>Bathroom</b></a><a class="tile" href="cooking/"><span aria-hidden="true">🍳</span><b>Cooking</b></a><a class="tile" href="dishes/"><span aria-hidden="true">🍽️</span><b>Dishes</b></a><a class="tile" href="groceries/"><span aria-hidden="true">🛒</span><b>Groceries</b></a></div><p class="lbl" id="syncL" style="margin-top:14px"></p></main></div>
+<script src="../sync.js"></script><script src="../fe.js" data-page="Life Log launcher"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body></html>
