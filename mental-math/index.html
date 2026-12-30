@@ -85,6 +85,7 @@ details ul{margin:8px 0 0;padding-left:20px}details li{margin:3px 0}
   <button class="big" id="startB">Start today's 5 minutes</button>
   <h2>Recent rounds</h2>
   <div id="hist" style="overflow-x:auto"><p class="note">No rounds yet. Your first one sets the baseline.</p></div>
+  <button id="allB" class="ghost" type="button" hidden>Show all rounds</button>
   <p class="lbl" id="syncL"></p>
   <h2>Methods</h2>
   <details><summary>Tips</summary><ul><li>10%: move the decimal one place left.</li><li>20%: 10%, doubled.</li><li>15%: 10% plus half of it.</li><li>18%: 20% minus a fifth of 10%.</li><li>25%: halve, then halve again.</li><li>Close is fine: within 10¢ counts.</li></ul></details>
@@ -193,6 +194,25 @@ const GEN={
 let S={stage:1,tier:{},sessions:[]};
 try{const v=JSON.parse(localStorage.getItem('fmm')||'null');if(v&&Array.isArray(v.sessions))S=v;if(!S.tier||typeof S.tier!=='object')S.tier={}}catch(e){}
 const save=()=>{try{localStorage.setItem('fmm',JSON.stringify(S))}catch(e){}};
+/* ---------- history: rounds from the earlier Claude version, and every round in the sheet ---------- */
+/* Rounds done in the earlier Five-Minute Math version (Nov 24 to Dec 28). Sent to the sheet once, then shown from there. */
+const OLD=[["2026-11-24",1,1,null,15,14,11960],["2026-11-25",1,1,null,34,30,7630],["2026-12-02",1,1,null,32,30,7960],["2026-12-04",1,1,null,36,31,6016],["2026-12-05",1,1,null,37,33,5293],["2026-12-05",2,1,null,20,18,10147],["2026-12-06",1,1,null,32,28,6678],["2026-12-06",2,1,null,24,17,6308],["2026-12-06",3,1,null,29,23,5271],["2026-12-10",1,1,null,32,28,6818],["2026-12-10",2,1,null,19,16,10917],["2026-12-10",3,1,null,35,31,6738],["2026-12-15",1,1,null,25,21,9021],["2026-12-15",2,1,null,15,12,13258],["2026-12-16",1,1,null,29,26,5687],["2026-12-16",2,1,null,23,21,11362],["2026-12-17",1,1,null,25,21,8261],["2026-12-17",2,1,null,15,13,13006],["2026-12-19",1,1,"all",23,19,7371],["2026-12-28",1,1,"all",32,25,6544]].map(([d,k,st,f,n,c,med])=>({id:'mental-math-old-'+d+'-'+k,d,t:'',st,f:f||'all',n,c,med,full:true,old:true}));
+if(!Object.keys(S.tier).length)S.tier={tip:1,change:0,years:0};
+const INV={mixed:'all'};for(const k in NAMES)INV[NAMES[k].toLowerCase()]=k;
+function fromRow(r){const m=String(r.result||'').match(/(\d+)\s*of\s*(\d+)/);if(!m)return null;const det=String(r.details||''),p=det.split(',').map(x=>x.trim().toLowerCase());
+  const st=+((det.match(/stage\s*(\d)/)||[])[1]||1),md=parseFloat((det.match(/median\s*([\d.]+)/)||[])[1]||0)*1000;
+  return{id:r.id||('mental-math-'+r.date+'-'+r.start),d:r.date,t:r.start||'',st,f:INV[p[1]]||'all',n:+m[2],c:+m[1],med:Math.round(md),full:!/ended early/.test(det)}}
+function mergeAll(sheet){const have={};S.sessions.forEach(x=>{if(x.id)have[x.id]=1});
+  for(const o of OLD)if(!have[o.id]){S.sessions.push(o);have[o.id]=1}
+  for(const r of sheet||[]){const x=fromRow(r);if(x&&!have[x.id]&&!S.sessions.some(y=>!y.id&&y.d===x.d&&y.n===x.n&&y.c===x.c&&Math.abs(y.med-x.med)<100)){S.sessions.push(x);have[x.id]=1}}
+  S.sessions.sort((a,b)=>(a.d+' '+(a.t||''))<(b.d+' '+(b.t||''))?-1:1);save()}
+mergeAll([]);
+let showAll=false;
+addEventListener('load',()=>{if(!window.sheetLog)return;let skip=!!localStorage.getItem('sheet-log-Mental math');
+  sheetLog('Mental math',rows=>{mergeAll(rows);if(skip){skip=false}else if(!mergeAll.sent&&localStorage.getItem('sheet-key')){mergeAll.sent=1;
+    const ids={};rows.forEach(r=>{if(r.id)ids[r.id]=1});
+    OLD.filter(o=>!ids[o.id]).forEach(o=>toSheet({date:o.d,page:'Mental math',start:'',end:'',min:5,mode:'Countdown',timerSet:5,result:o.c+' of '+o.n,details:'stage '+o.st+', '+(o.f==='all'?'mixed':NAMES[o.f])+', median '+(o.med/1000).toFixed(1)+' s, from the earlier version',notes:'',id:o.id}))}
+    if(!$('#home').classList.contains('hide'))renderHome()})});
 const ed=t=>{const d=new Date(t-6*3600e3),p=x=>String(x).padStart(2,'0');return{d:d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate()),t:p(d.getUTCHours())+':'+p(d.getUTCMinutes())}};
 
 /* ---------- home ---------- */
@@ -216,9 +236,11 @@ function renderHome(){
   const cats=st===1?S1:[...S2,...S1];if(focus!=='all'&&!cats.includes(focus))focus='all';
   $('#chips').innerHTML=['all',...cats].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===focus}">${c==='all'?(st===1?'Mixed':'Mixed (70% conversions)'):NAMES[c]}</button>`).join('');
   $('#stageB').textContent=st===1?'Unlock conversions now':'Go back to stage 1 only';
-  const H=S.sessions.slice(-8).reverse();
+  const H=(showAll?S.sessions:S.sessions.slice(-8)).slice().reverse();
   $('#hist').innerHTML=H.length?`<table><thead><tr><th>Date</th><th>Stage</th><th>Focus</th><th>Answered</th><th>Right</th><th>Median</th></tr></thead><tbody>${H.map(s=>`<tr><td>${s.d.slice(5)}</td><td>${s.st}</td><td>${s.f===undefined?'—':s.f==='all'?'Mixed':NAMES[s.f]}</td><td class="num">${s.n}</td><td class="num">${s.n?Math.round(s.c/s.n*100):0}%</td><td class="num">${(s.med/1000).toFixed(1)} s</td></tr>`).join('')}</tbody></table>`:'<p class="note">No rounds yet. Your first one sets the baseline.</p>';
+  $('#allB').hidden=S.sessions.length<=8;$('#allB').textContent=showAll?'Show last 8':'Show all '+S.sessions.length+' rounds';
 }
+$('#allB').addEventListener('click',()=>{showAll=!showAll;renderHome()});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;focus=b.dataset.c;renderHome()});
 $('#stageB').addEventListener('click',()=>{S.stage=S.stage===1?2:1;save();renderHome()});
 
@@ -260,8 +282,8 @@ function finish(){clearInterval(tick);clearTimeout(adv);if(!D||D.saved)return;co
   const n=R0.length,c=R0.filter(r=>r.ok).length,m=med(R0.map(r=>r.ms));const cats={};
   for(const r of R0){(cats[r.c]=cats[r.c]||{n:0,c:0,ms:[]});cats[r.c].n++;if(r.ok)cats[r.c].c++;cats[r.c].ms.push(r.ms)}
   const full=Date.now()>=D.end;
-  S.sessions.push({d:today(),st:D.stage,f:D.f,n,c,med:Math.round(m),full});S.sessions=S.sessions.slice(-120);
   const a=ed(D.t0),b=ed(Date.now());
+  S.sessions.push({id:'mental-math-'+D.t0,d:a.d,t:a.t,st:D.stage,f:D.f,n,c,med:Math.round(m),full});
   window.toSheet&&toSheet({date:a.d,page:'Mental math',start:a.t,end:b.t,min:Math.round((Date.now()-D.t0)/600)/100,mode:'Countdown',timerSet:5,result:c+' of '+n,details:'stage '+D.stage+', '+(D.f==='all'?'mixed':NAMES[D.f])+', median '+(m/1000).toFixed(1)+' s'+(full?'':', ended early'),notes:'',id:'mental-math-'+D.t0});
   let unl='';
   if(S.stage===1){const L=last3(1);if(L.length===3){const a=L.reduce((x,s)=>x+s.c,0)/L.reduce((x,s)=>x+s.n,0),ms=L.reduce((x,s)=>x+s.med,0)/3;
