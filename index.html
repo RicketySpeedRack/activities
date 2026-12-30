@@ -46,17 +46,17 @@ h1{font-size:24px;margin:0 0 4px}
 </div>
 <script>
 (function(){
-var MOODS=['Energised','Curious','Calm','Tired','Restless','Declutter'];
+var MOODS=['Bored','Energised','Curious','Calm','Tired','Restless','Declutter'];
 var TIMES=[[2,'2 min'],[5,'5 min'],[15,'15 min'],[30,'30 min'],[60,'1 hr+']];
 /* [name, link or '' if not built, icon, min, max minutes, moods, note] */
 var A=[
-['Urdu ginti','ginti/','img:ginti/icon-192.png',2,15,['Curious','Calm','Restless'],'Tap game'],
+['Urdu ginti','ginti/','img:ginti/icon-192.png',2,15,['Bored','Curious','Calm','Restless'],'Tap game'],
 ['Posture','posture/','img:posture/icon-192.png',2,10,['Tired','Calm','Restless','Energised'],'About 5 min'],
-['Photo cleanup','clutter/','img:clutter/icon-192.png',5,60,['Energised','Restless','Calm','Declutter'],'Clutter'],
+['Photo cleanup','clutter/','img:clutter/icon-192.png',5,60,['Bored','Energised','Restless','Calm','Declutter'],'Clutter'],
 ['TUT','tut/','img:tut/icon-192.png',15,120,['Energised','Restless'],'Workouts'],
 ['Meals','meals/','img:meals/icon-192.png',2,15,['Calm','Tired','Curious'],'Meal plan'],
 ['Mental math','','🧮',5,5,['Curious','Energised']],
-['French','french/','img:french/icon-192.png',5,20,['Curious','Calm'],'Balloon game'],
+['French','french/','img:french/icon-192.png',5,20,['Bored','Curious','Calm'],'Balloon game'],
 ['Urdu writing','','✍️',10,20,['Curious','Calm']],
 ['Urdu ke sabak','','📒',10,30,['Curious','Calm']],
 ['Ghazal','','🎶',10,30,['Calm','Tired','Curious']],
@@ -67,12 +67,12 @@ var A=[
 ['Keep notes cleanup','','🗂️',2,30,['Restless','Calm','Energised','Declutter']],
 ['Paperwork','','📄',15,60,['Energised','Restless','Declutter']],
 ['Instagram saves','','📌',10,60,['Tired','Calm','Restless','Declutter']],
-['Draw','','✏️',10,30,['Curious','Calm']],
+['Draw','','✏️',10,30,['Bored','Curious','Calm']],
 ['Right hand','','🖐️',5,15,['Curious','Calm']],
 ['Handwriting','','🖋️',5,15,['Calm','Curious']],
 ['Writing sprint','','📝',20,60,['Curious','Energised']],
 ['Public speaking','','🎤',5,30,['Energised','Curious','Restless']],
-['Shuffle','','👟',5,20,['Energised','Restless']]
+['Shuffle','','👟',5,20,['Bored','Energised','Restless']]
 ];
 var SPEC='https://claude.ai/artifact/Mmc8MWMeyv32BKRaxLy3dE';
 var mood=null,time=null,$=function(s){return document.querySelector(s)};
