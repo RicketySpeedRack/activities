@@ -196,12 +196,12 @@ try{const v=JSON.parse(localStorage.getItem('fmm')||'null');if(v&&Array.isArray(
 const save=()=>{try{localStorage.setItem('fmm',JSON.stringify(S))}catch(e){}};
 /* ---------- history: rounds from the earlier Claude version, and every round in the sheet ---------- */
 /* Rounds done in the earlier Five-Minute Math version (Nov 24 to Dec 28). Sent to the sheet once, then shown from there. */
-const OLD=[["2026-11-24",1,1,null,15,14,11960],["2026-11-25",1,1,null,34,30,7630],["2026-12-02",1,1,null,32,30,7960],["2026-12-04",1,1,null,36,31,6016],["2026-12-05",1,1,null,37,33,5293],["2026-12-05",2,1,null,20,18,10147],["2026-12-06",1,1,null,32,28,6678],["2026-12-06",2,1,null,24,17,6308],["2026-12-06",3,1,null,29,23,5271],["2026-12-10",1,1,null,32,28,6818],["2026-12-10",2,1,null,19,16,10917],["2026-12-10",3,1,null,35,31,6738],["2026-12-15",1,1,null,25,21,9021],["2026-12-15",2,1,null,15,12,13258],["2026-12-16",1,1,null,29,26,5687],["2026-12-16",2,1,null,23,21,11362],["2026-12-17",1,1,null,25,21,8261],["2026-12-17",2,1,null,15,13,13006],["2026-12-19",1,1,"all",23,19,7371],["2026-12-28",1,1,"all",32,25,6544]].map(([d,k,st,f,n,c,med])=>({id:'mental-math-old-'+d+'-'+k,d,t:'',st,f:f||'all',n,c,med,full:true,old:true}));
+const OLD=[["2026-11-24",1,1,null,15,14,11960],["2026-11-25",1,1,null,34,30,7630],["2026-12-02",1,1,null,32,30,7960],["2026-12-04",1,1,null,36,31,6016],["2026-12-05",1,1,null,37,33,5293],["2026-12-05",2,1,null,20,18,10147],["2026-12-06",1,1,null,32,28,6678],["2026-12-06",2,1,null,24,17,6308],["2026-12-06",3,1,null,29,23,5271],["2026-12-10",1,1,null,32,28,6818],["2026-12-10",2,1,null,19,16,10917],["2026-12-10",3,1,null,35,31,6738],["2026-12-15",1,1,null,25,21,9021],["2026-12-15",2,1,null,15,12,13258],["2026-12-16",1,1,null,29,26,5687],["2026-12-16",2,1,null,23,21,11362],["2026-12-17",1,1,null,25,21,8261],["2026-12-17",2,1,null,15,13,13006],["2026-12-19",1,1,"all",23,19,7371],["2026-12-28",1,1,"all",32,25,6544]].map(([d,k,st,f,n,c,med])=>({id:'mental-math-old-'+d+'-'+k,d,t:'',st,f:f||undefined,n,c,med,full:true,old:true}));
 if(!Object.keys(S.tier).length)S.tier={tip:1,change:0,years:0};
 const INV={mixed:'all'};for(const k in NAMES)INV[NAMES[k].toLowerCase()]=k;
 function fromRow(r){const m=String(r.result||'').match(/(\d+)\s*of\s*(\d+)/);if(!m)return null;const det=String(r.details||''),p=det.split(',').map(x=>x.trim().toLowerCase());
   const st=+((det.match(/stage\s*(\d)/)||[])[1]||1),md=parseFloat((det.match(/median\s*([\d.]+)/)||[])[1]||0)*1000;
-  return{id:r.id||('mental-math-'+r.date+'-'+r.start),d:r.date,t:r.start||'',st,f:INV[p[1]]||'all',n:+m[2],c:+m[1],med:Math.round(md),full:!/ended early/.test(det)}}
+  return{id:r.id||('mental-math-'+r.date+'-'+r.start),d:r.date,t:r.start||'',st,f:/^median/.test(p[1]||'')?undefined:(INV[p[1]]||'all'),n:+m[2],c:+m[1],med:Math.round(md),full:!/ended early/.test(det)}}
 function mergeAll(sheet){const have={};S.sessions.forEach(x=>{if(x.id)have[x.id]=1});
   for(const o of OLD)if(!have[o.id]){S.sessions.push(o);have[o.id]=1}
   for(const r of sheet||[]){const x=fromRow(r);if(x&&!have[x.id]&&!S.sessions.some(y=>!y.id&&y.d===x.d&&y.n===x.n&&y.c===x.c&&Math.abs(y.med-x.med)<100)){S.sessions.push(x);have[x.id]=1}}
@@ -211,7 +211,7 @@ let showAll=false;
 addEventListener('load',()=>{if(!window.sheetLog)return;let skip=!!localStorage.getItem('sheet-log-Mental math');
   sheetLog('Mental math',rows=>{mergeAll(rows);if(skip){skip=false}else if(!mergeAll.sent&&localStorage.getItem('sheet-key')){mergeAll.sent=1;
     const ids={};rows.forEach(r=>{if(r.id)ids[r.id]=1});
-    OLD.filter(o=>!ids[o.id]).forEach(o=>toSheet({date:o.d,page:'Mental math',start:'',end:'',min:5,mode:'Countdown',timerSet:5,result:o.c+' of '+o.n,details:'stage '+o.st+', '+(o.f==='all'?'mixed':NAMES[o.f])+', median '+(o.med/1000).toFixed(1)+' s, from the earlier version',notes:'',id:o.id}))}
+    OLD.filter(o=>!ids[o.id]).forEach(o=>toSheet({date:o.d,page:'Mental math',start:'',end:'',min:5,mode:'Countdown',timerSet:5,result:o.c+' of '+o.n,details:'stage '+o.st+', '+(o.f?(o.f==='all'?'mixed, ':NAMES[o.f]+', '):'')+'median '+(o.med/1000).toFixed(1)+' s, from the earlier version',notes:'',id:o.id}))}
     if(!$('#home').classList.contains('hide'))renderHome()})});
 const ed=t=>{const d=new Date(t-6*3600e3),p=x=>String(x).padStart(2,'0');return{d:d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate()),t:p(d.getUTCHours())+':'+p(d.getUTCMinutes())}};
 
