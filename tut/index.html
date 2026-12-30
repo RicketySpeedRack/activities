@@ -308,7 +308,7 @@ const GYM={
  ['Circuit · 3 rounds','Rest 90 s between rounds.',0,[['Backward sled drag','20 m push + 20 m drag back','Push the sled to the far end first, then drag it back walking backward. Knee-friendly quad work.'],['Step-up hugging the medicine ball','8/side','No grip needed.'],['Single-leg dumbbell hip thrust, back on bench','8/side, last round + 15 s hold','Upper back on the bench, dumbbell on the hip of the working leg, other foot lifted. Ribs down, hips level; glutes do the work, and stop if your lower back takes over. Last round: hold the top for 15 s.'],['Single-leg dumbbell Romanian deadlift','6/side','Dumbbell in the hand opposite the standing leg. Soft knee, hinge at the hips; the weight never touches the floor. Hips square, back flat, lower for 3 s. Start light.'],['Side plank','30 s/side','',1]]],
  ['Cool-down · 15 min','Hold each stretch 60 s.',1,[['Walk','3 min'],['Lying hamstring stretch, contract-relax','3 rounds/side','Strap or hands behind the thigh. Stretch 10 s, then press the leg into the strap for 10 s at gentle effort, relax and ease deeper. End with 10 s relaxed.',0,[3,10,10,'Stretch','Push',10,'Relax']],['Calf stretch on the wedge',''],['Half-kneeling hip flexor stretch',''],['Figure-4',''],["Child's pose",''],['Forearm stretches',''],['Lying twist','']]]]]
 };
-const KINDS={0:['Climbing','Yoga','Other'],1:['Morning','Gym'],2:['Morning','Physio'],3:['Morning','Gym'],4:['Morning','Climbing'],5:['Morning','Gym'],6:['Walk','Gym','Other']};
+const KINDS={0:['Climbing'],1:['Morning','Gym'],2:['Morning','Physio'],3:['Morning','Gym'],4:['Morning','Climbing'],5:['Morning','Gym'],6:['Free day']};
 
 let pending=true,view=ymd(new Date()),tab='plan',kind=null,db=null,ready=false,days={},sessions=[],active=null,saveT=null,queue=Promise.resolve(),armed=null,armT=null,dirty=false,unlocked=false,lastLog='',pick=null,unsent=[],keepLocal=false;
 
@@ -402,8 +402,8 @@ function save(date){
 }
 
 function renderKinds(){
- const now=new Date(),dow=now.getDay(),opts=KINDS[dow],half=ymd(now)+(now.getHours()<12?'am':'pm');
- if(active){kind=active.kind}else if(pick&&pick.half===half&&opts.includes(pick.kind)){kind=pick.kind}else{kind=now.getHours()<12?opts[0]:({0:'Yoga',6:'Walk'}[dow]||opts[opts.length-1])}
+ const now=new Date(),dow=parse(view).getDay(),opts=KINDS[dow],half=ymd(now)+(now.getHours()<12?'am':'pm');
+ if(active){kind=active.kind}else if(pick&&pick.half===half&&opts.includes(pick.kind)){kind=pick.kind}else{kind=now.getHours()<12?opts[0]:opts[opts.length-1]}
  const all=active&&!opts.includes(active.kind)?[...opts,active.kind]:opts;
  $('#kinds').innerHTML=all.map(k=>`<button data-kind="${esc(k)}" aria-pressed="${k===kind}"${active?' disabled':''}>${esc(k)}</button>`).join('');
 }

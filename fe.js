@@ -10,7 +10,7 @@ var css='.fe-btn{font:inherit;font-size:14px;padding:8px 14px;min-height:40px;bo
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function load(){try{return JSON.parse(localStorage.getItem(LK))||[]}catch(e){return[]}}
-var SH=[];
+var SH=[],HIDE=['fe-TUT-1798547126872']; /* ideas she asked to clear */
 function init(){
  var btn=document.createElement('button');btn.className='fe-btn';btn.type='button';btn.textContent='Future Edits';btn.setAttribute('aria-expanded','false');
  var slot=document.getElementById('feSlot');if(slot)slot.appendChild(btn);else{btn.style.cssText='position:fixed;right:12px;bottom:12px;z-index:9;background:#fff;color:#222';document.body.appendChild(btn)}
@@ -20,7 +20,7 @@ function init(){
  if(fp)fp.appendChild(pan);else if(mn)mn.insertBefore(pan,mn.firstChild);else if(hd)hd.parentNode.insertBefore(pan,hd.nextSibling);else if(slot)slot.parentNode.insertBefore(pan,slot.nextSibling);else document.body.appendChild(pan);
  var ul=pan.querySelector('ul'),ta=pan.querySelector('textarea');
  function render(){var L=load();SH.forEach(function(r){if(r.details&&!L.some(function(x){return x.id===r.id}))L.push({id:r.id,t:r.details})});
-  L.sort(function(a,b){return a.id<b.id?-1:1});ul.innerHTML=L.length?L.map(function(x){return'<li>'+esc(x.t)+'</li>'}).join(''):'<li style="list-style:none;margin-left:-20px;opacity:.7">No ideas yet.</li>'}
+  L=L.filter(function(x){return HIDE.indexOf(x.id)<0});L.sort(function(a,b){return a.id<b.id?-1:1});ul.innerHTML=L.length?L.map(function(x){return'<li>'+esc(x.t)+'</li>'}).join(''):'<li style="list-style:none;margin-left:-20px;opacity:.7">No ideas yet.</li>'}
  btn.onclick=function(){pan.hidden=!pan.hidden;btn.setAttribute('aria-expanded',!pan.hidden);if(!pan.hidden){render();pan.scrollIntoView({behavior:'smooth',block:'start'})}};
  pan.querySelector('.fe-add').onclick=function(){var t=ta.value.trim();if(!t)return;var now=new Date(Date.now()-6*36e5),d=now.toISOString().slice(0,10),tm=now.toISOString().slice(11,16),id='fe-'+name+'-'+Date.now();
   var L=load();L.push({id:id,t:t});localStorage.setItem(LK,JSON.stringify(L));ta.value='';render();
