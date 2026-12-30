@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draw</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#2f7d74"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Draw">
+<link rel="stylesheet" href="../act.css"></head><body><div class="wrap">
+<header><h1 id="title"></h1><div id="feSlot" style="margin:6px 0 10px"></div><p class="sub" id="sub"></p></header>
+<main>
+<div class="tbar"><div class="chips" id="chips"></div><div class="clock" id="clock">0:00</div><p class="state" id="state" aria-live="polite"></p>
+<div class="ctl"><button class="go" id="go">Start</button><button class="stop" id="stopB" disabled>Stop</button></div>
+<textarea id="note" placeholder="Notes: how it went, how it felt (saved when you tap Stop)"></textarea></div>
+<div id="content"></div>
+<h2>Log</h2><div id="logT"></div><p class="lbl" id="syncL"></p>
+</main></div>
+<script>window.ACT={"page": "Draw", "presets": [5, 10], "intro": "One drill a session, starting from zero. Tap Start, draw, then tap Stop and say how it felt."};
+
+var L=[["Straight lines", "Fill half a page with straight lines, quick and confident. Don’t use a ruler."], ["Circles and ovals", "Rows of circles, then ovals. Draw from the shoulder, round and round before you touch down."], ["Line control", "Draw parallel lines and curves that follow each other without touching."], ["Basic shapes", "Squares, triangles and circles. Try to make each one closed and even."], ["Boxes in perspective", "Draw 10 boxes from different angles. Lines going back should meet at a point."], ["Cylinders and cones", "Draw cylinders and cones from different angles, ellipses top and bottom."], ["Value scale", "A strip of 5 boxes, light to dark, with pencil pressure only."], ["Shading a sphere", "One circle, light from one side: highlight, mid tone, shadow, cast shadow."], ["Shading a box", "A box lit from one side, three faces in three tones."], ["Contour drawing", "Draw your hand without lifting the pencil, looking mostly at your hand."], ["Simple object", "A mug or an apple from life. Shapes first, then shading."], ["Still life", "Two or three objects together. Look at how they overlap and cast shadows."]],LINE="";
+function st(api){if(api.S.i==null)api.S.i=0;return api.S}
+ACT.render=function(api){var s=st(api),i=Math.min(s.i,L.length-1),d=L[i];
+ api.el.innerHTML='<div class="card"><p class="lbl" style="margin:0">Drill '+(i+1)+' of '+L.length+'</p><p class="big">'+api.esc(d[0])+'</p><p style="margin:0">'+api.esc(d[1])+'</p>'+
+ (LINE?'<p class="lbl" style="margin:12px 0 0">Then copy this line, the same every session, so you can compare over the weeks</p><div class="copy">'+api.esc(LINE)+'</div>':'')+
+ '<div class="row" style="margin-top:10px"><button data-step="-1"'+(i===0||api.started()?' disabled':'')+'>Back a step</button><button data-step="1"'+(i>=L.length-1||api.started()?' disabled':'')+'>Skip ahead</button></div>'+
+ '<p class="lbl" style="margin:8px 0 0">When you tap Stop, the next step comes up. Tap Back a step to repeat one.</p></div>'};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-step]');if(!b)return;var api=window.ACTAPI,s=st(api);s.i=Math.max(0,Math.min(L.length-1,s.i+ +b.dataset.step));api.save();api.refresh()});
+ACT.result=function(api){var s=st(api),i=Math.min(s.i,L.length-1);return{result:'Step '+(i+1)+' of '+L.length,details:L[i][0]}};
+ACT.onStop=function(api){var s=st(api);if(s.i<L.length-1)s.i++};
+
+</script>
+<script>(function(){var o=window.ACT.render;window.ACT.render=function(api){window.ACTAPI=api;o&&o(api)}})();</script>
+<script src="../sync.js"></script><script src="../act.js"></script><script src="../fe.js" data-page="Draw"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body></html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep notes cleanup</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#b5841c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Keep cleanup">
+<link rel="stylesheet" href="../act.css"></head><body><div class="wrap">
+<header><h1 id="title"></h1><div id="feSlot" style="margin:6px 0 10px"></div><p class="sub" id="sub"></p></header>
+<main>
+<div class="tbar"><div class="chips" id="chips"></div><div class="clock" id="clock">0:00</div><p class="state" id="state" aria-live="polite"></p>
+<div class="ctl"><button class="go" id="go">Start</button><button class="stop" id="stopB" disabled>Stop</button></div>
+<textarea id="note" placeholder="Notes: how it went, how it felt (saved when you tap Stop)"></textarea></div>
+<div id="content"></div>
+<h2>Log</h2><div id="logT"></div><p class="lbl" id="syncL"></p>
+</main></div>
+<script>window.ACT={"page": "Keep notes cleanup", "presets": [2], "intro": "One category at a time. Every note moves to its home or gets deleted."};
+
+var CATS=[['Passwords','Bitwarden. Delete each note once it\u2019s moved.'],['Gift ideas','Holiday Gift Tracker 2026'],['Business or app ideas','Ideas doc in your personal Drive: one heading per idea, the date, and a line on why it excited you'],['Recipes','Your Google Drive, each recipe its own Google Doc'],['Travel ideas','Travel ideas doc, one heading per destination; specific spots go in a Google Maps saved list'],['Old to-do lists','Move anything still wanted to your task list in Claude Duet, add anything memorable to the Journal doc, delete the rest'],['Skincare','Your skincare document'],['Meal plans','Food Master Log'],['Shopping lists','Review and delete'],['Journal notes','Journal doc, each entry under its date, oldest first; health overlaps get a line saying \u201csee health notes\u201d'],['Miscellaneous','Stays in Google Keep; review and delete as needed'],['Workouts','Workout Tracker: keep routines, delete old one-off workouts'],['Health notes','Health doc, one heading per appointment with the date and who you saw'],['Urdu ka sabak','The Urdu ke sabak page (not built yet), so hold these for now'],['Learning notes','Personal ones to the Learning notes doc; work ones to your work OneNote'],['Money and finances','Numbers to your Financial Hub; FIRE thinking to its Notes tab']];
+function st(api){api.S.done=api.S.done||{};if(!api.S.cat)api.S.cat='Passwords';return api.S}
+ACT.render=function(api){var s=st(api),pw=!!s.done.Passwords;
+ var h='<div class="card"><p class="lbl" style="margin:0">Working on</p><p class="big">'+api.esc(s.cat)+'</p><p style="margin:0"><b>Home:</b> '+api.esc((CATS.find(function(c){return c[0]===s.cat})||['','Work from the top; each note still goes to its category\u2019s home'])[1])+'</p>'+
+ '<label class="lbl" for="moved" style="display:block;margin-top:10px">Notes moved or deleted this session</label><input id="moved" type="number" min="0" inputmode="numeric" value="'+(s.moved||'')+'">'+
+ (s.cat!=='Just go'?'<p style="margin:10px 0 0"><button data-done="'+api.esc(s.cat)+'" style="width:100%">'+(s.done[s.cat]?'Done \u2713 (tap to reopen)':'Mark '+api.esc(s.cat)+' finished')+'</button></p>':'')+'</div>';
+ h+='<h2>Categories</h2>'+(pw?'':'<p class="lbl">Finish Passwords first. The rest open once it\u2019s marked finished.</p>');
+ h+=CATS.map(function(c,i){var lock=i>0&&!pw;return'<button class="cat" data-cat="'+api.esc(c[0])+'" aria-pressed="'+(s.cat===c[0])+'"'+(lock||api.started()?' disabled':'')+'><span>'+api.esc(c[0])+'</span>'+(s.done[c[0]]?'<span class="done">Done</span>':'')+'</button>'}).join('');
+ h+='<p style="margin-top:10px"><button data-cat="Just go" aria-pressed="'+(s.cat==='Just go')+'" style="width:100%"'+(!pw||api.started()?' disabled':'')+'>Just go: work from the top</button></p>';
+ api.el.innerHTML=h};
+document.addEventListener('click',function(e){var api=window.ACTAPI,s=st(api),b=e.target.closest('[data-cat],[data-done]');if(!b)return;
+ if(b.dataset.cat){s.cat=b.dataset.cat}else{var k=b.dataset.done;s.done[k]=!s.done[k];if(k==='Passwords'&&!s.done[k])s.cat='Passwords'}api.save();api.refresh()});
+document.addEventListener('input',function(e){if(e.target.id==='moved'){var api=window.ACTAPI;api.S.moved=e.target.value;api.save()}});
+ACT.result=function(api){var s=st(api),m=+s.moved||0;s.moved='';return{result:m+' notes moved',details:s.cat}};
+
+</script>
+<script>(function(){var o=window.ACT.render;window.ACT.render=function(api){window.ACTAPI=api;o&&o(api)}})();</script>
+<script src="../sync.js"></script><script src="../act.js"></script><script src="../fe.js" data-page="Keep notes cleanup"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body></html>

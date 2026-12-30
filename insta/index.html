@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instagram saves</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#c2552d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Insta saves">
+<link rel="stylesheet" href="../act.css"></head><body><div class="wrap">
+<header><h1 id="title"></h1><div id="feSlot" style="margin:6px 0 10px"></div><p class="sub" id="sub"></p></header>
+<main>
+<div class="tbar"><div class="chips" id="chips"></div><div class="clock" id="clock">0:00</div><p class="state" id="state" aria-live="polite"></p>
+<div class="ctl"><button class="go" id="go">Start</button><button class="stop" id="stopB" disabled>Stop</button></div>
+<textarea id="note" placeholder="Notes: how it went, how it felt (saved when you tap Stop)"></textarea></div>
+<div id="content"></div>
+<h2>Log</h2><div id="logT"></div><p class="lbl" id="syncL"></p>
+</main></div>
+<script>window.ACT={"page": "Instagram saves", "presets": [10], "intro": "Open your Instagram saves beside this page and go oldest first. Tap one button per post."};
+
+var HOMES=[['Recipes','your Google Drive, one Google Doc per recipe'],['Travel','Travel ideas doc; specific spots go in a Google Maps list'],['Workouts','Workout Tracker'],['Business or app ideas','Ideas doc'],['Gift ideas','Holiday Gift Tracker 2026'],['Meal ideas','Food Master Log'],['Learning','Learning notes doc']];
+var COLS=['Recipes','Travel','Workouts','Style','Home','Learning'];
+ACT.setup=function(){};
+function c(api){api.S.c=api.S.c||{p:0,k:0,u:0};return api.S.c}
+ACT.onStart=function(api){api.S.c={p:0,k:0,u:0};api.save()};
+ACT.render=function(api){var n=c(api),on=api.started();
+ api.el.innerHTML='<div class="card"><div class="row"><button data-b="p"'+(on?'':' disabled')+'>Pull out</button><button data-b="k"'+(on?'':' disabled')+'>Keep</button><button data-b="u"'+(on?'':' disabled')+'>Unsave</button></div>'+
+ '<div class="cnt"><div><b>'+(n.p+n.k+n.u)+'</b><span class="lbl">reviewed</span></div><div><b>'+n.p+'</b><span class="lbl">pulled out</span></div><div><b>'+n.k+'</b><span class="lbl">kept</span></div><div><b>'+n.u+'</b><span class="lbl">unsaved</span></div></div>'+
+ (on?'':'<p class="lbl" style="text-align:center;margin:8px 0 0">Tap Start to begin counting.</p>')+'<p style="text-align:right;margin:6px 0 0"><button data-b="undo" style="min-height:36px"'+(on&&(n.last)?'':' disabled')+'>Undo last tap</button></p></div>'+
+ '<h2>Pull out: copy the useful bit, then unsave</h2><ul class="plain">'+HOMES.map(function(h){return'<li><b>'+h[0]+':</b> '+h[1]+'</li>'}).join('')+'</ul>'+
+ '<h2>Keep: move it to a collection</h2><p class="lbl">'+COLS.join(', ')+'</p>'+
+ '<h2>Unsave</h2><p class="lbl">Just unsave it. Nothing to move.</p>'};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-b]');if(!b)return;var api=window.ACTAPI,n=c(api);
+ if(b.dataset.b==='undo'){if(n.last){n[n.last]=Math.max(0,n[n.last]-1);n.last=null}}else{n[b.dataset.b]++;n.last=b.dataset.b}api.save();api.refresh()});
+ACT.result=function(api){var n=c(api);return{result:(n.p+n.k+n.u)+' reviewed',details:n.p+' pulled out, '+n.k+' kept, '+n.u+' unsaved'}};
+
+</script>
+<script>(function(){var o=window.ACT.render;window.ACT.render=function(api){window.ACTAPI=api;o&&o(api)}})();</script>
+<script src="../sync.js"></script><script src="../act.js"></script><script src="../fe.js" data-page="Instagram saves"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body></html>
