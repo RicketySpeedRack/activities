@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meditation</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#4f6f8f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meditation">
+<style>
+:root{--bg:#f4f5f3;--panel:#fff;--ink:#1f2326;--muted:#646b70;--line:#dfe3e2;--acc:#4f6f8f;--acc-soft:#e2e9f0}
+@media (prefers-color-scheme: dark){:root{--bg:#141719;--panel:#1f2427;--ink:#eef1f2;--muted:#9aa3a8;--line:#333a3e;--acc:#8fb0d0;--acc-soft:#26313b}}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.5;padding:16px 16px 40px}
+.wrap{max-width:480px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:14px;min-height:46px;padding:6px 14px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lbl{font-size:13px;color:var(--muted);margin:12px 0 6px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:22px;min-height:46vh;margin:14px 0;padding:24px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.stage b{font-size:34px;line-height:1.2}
+.stage p{margin:0;color:var(--muted);font-size:18px;max-width:22em}
+.orb{width:120px;height:120px;border-radius:50%;background:var(--acc-soft);border:2px solid var(--acc);transform:scale(.55);transition-property:transform;transition-timing-function:ease-in-out}
+.clock{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;margin:4px 0 10px}
+.ctl{display:flex;gap:8px}.ctl button{flex:1}
+.go{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+textarea{width:100%;min-height:60px;font:inherit;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-weight:400;font-size:12px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1 style="margin:0 0 4px;font-size:28px">Meditation</h1><div id="feSlot" style="margin:6px 0 10px"></div>
+<p style="margin:0;color:var(--muted)">Pick how you want to sit, then tap Start.</p>
+</header>
+<main>
+<p class="lbl">Mode</p>
+<div class="chips" id="modes"></div>
+<p class="lbl">Timer</p>
+<div class="chips" id="tchips"></div>
+<div class="stage" id="stage"></div>
+<div class="clock" id="clock">0:00</div>
+<div class="ctl"><button class="go" id="bStart">Start</button><button id="bPause" disabled>Pause</button><button id="bStop" disabled>Stop</button></div>
+<p class="lbl">Note (optional, saved with this session)</p>
+<textarea id="note" placeholder="How did it go?"></textarea>
+<p class="lbl" id="syncL"></p>
+<h2 style="font-size:18px;margin:20px 0 0">Log</h2>
+<div id="logT"></div>
+</main>
+</div>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const MODES=[
+ ['nothing','Do nothing'],['quiet','Quiet'],['body','Body scan'],['breath','Breathing']];
+const TIMES=[[0,'Start/Stop'],[2,'2 min'],[5,'5 min']];
+const BODY=['Let your feet soften.','Let your calves and knees go loose.','Let your thighs and hips get heavy.','Let your belly soften.','Let your chest rise and fall on its own.','Let your hands rest, fingers loose.','Let your arms get heavy.','Let your shoulders drop.','Let your neck soften.','Unclench your jaw.','Let your face and eyes relax.','Feel your whole body, just resting.'];
+const IN=4,OUT=6; /* breathing pace, seconds */
+const LK='meditation-v1';
+let S={mode:'nothing',timer:0,log:[],run:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem(LK))||{})}catch(e){}
+const save=()=>localStorage.setItem(LK,JSON.stringify(S));
+/* Edmonton time (UTC-6 all year) */
+const ed=ms=>{const d=new Date(ms-6*36e5).toISOString();return{d:d.slice(0,10),t:d.slice(11,16)}};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+
+/* Sounds: soft bowl for start and end, faint chime for each body scan cue */
+let AC=null;
+function tone(f,dur,vol,at){if(!AC)return;try{const t=AC.currentTime+(at||0),g=AC.createGain(),o=AC.createOscillator();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+0.05)}catch(e){}}
+const bell=()=>{tone(396,3.5,0.25);tone(792,2.5,0.06)};
+const chime=()=>tone(660,1.4,0.08);
+function buzz(){try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}}
+let wl=null;async function wake(on){try{if(on&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}else if(!on&&wl){wl.release();wl=null}}catch(e){}}
+
+function chips(el,items,cur,set){el.innerHTML=items.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('.chip');if(!b||S.run)return;set(b.dataset.v);save();draw()}}
+
+function elapsed(){const r=S.run;if(!r)return 0;return ((r.paused?r.pAt:Date.now())-r.t0-r.pausedMs)/1000}
+let lastCue=-1,endRung=false,breathPhase='';
+function stage(){
+ const r=S.run,m=S.mode,e=elapsed(),st=$('#stage');
+ if(m==='nothing'){if(st.dataset.m!==m){st.dataset.m=m;st.innerHTML='<b>Do nothing.</b><p>No breath to watch, no body to scan, nothing to focus on. Just sit.</p>'}return}
+ if(m==='quiet'){if(st.dataset.m!==m){st.dataset.m=m;st.innerHTML='<b>Sit quietly.</b><p>A soft bell starts and ends the session.</p>'}return}
+ if(m==='body'){
+  const len=S.timer?S.timer*60:BODY.length*20, step=len/BODY.length;
+  const i=r?Math.min(BODY.length-1,Math.floor(e/step)):-1;
+  if(st.dataset.m!==m||st.dataset.i!=i){st.dataset.m=m;st.dataset.i=i;
+   st.innerHTML=i<0?'<b>Body scan</b><p>A cue for each part of your body, from your feet up, with a soft chime for each.</p>':`<p>${i+1} of ${BODY.length}</p><b>${BODY[i]}</b>`;
+   if(r&&!r.paused&&i>0&&i!==lastCue)chime();lastCue=i}
+  return}
+ if(m==='breath'){
+  if(st.dataset.m!==m){st.dataset.m=m;st.innerHTML='<div class="orb" id="orb"></div><b id="bw">Breathing</b><p id="bp">Breathe in as the circle grows, for 4. Out as it shrinks, for 6.</p>';breathPhase=''}
+  const orb=$('#orb');if(!r||r.paused){if(!r){orb.style.transitionDuration='1s';orb.style.transform='scale(.55)';$('#bw').textContent='Breathing'}return}
+  const c=e%(IN+OUT),ph=c<IN?'in':'out';
+  if(ph!==breathPhase){breathPhase=ph;const left=ph==='in'?IN-c:IN+OUT-c;orb.style.transitionDuration=left+'s';orb.style.transform=ph==='in'?'scale(1)':'scale(.55)';$('#bw').textContent=ph==='in'?'Breathe in':'Breathe out';$('#bp').textContent=''}
+ }
+}
+function tick(){const r=S.run,e=elapsed();
+ if(S.timer&&r){const left=S.timer*60-e;$('#clock').textContent=left>0?fmt(Math.ceil(left)):'+'+fmt(-left);
+  if(left<=0&&!r.rang){r.rang=true;save();bell();buzz()}}
+ else $('#clock').textContent=r?fmt(e):(S.timer?fmt(S.timer*60):'0:00');
+ stage()}
+let tk=null;
+function draw(){chips($('#modes'),MODES,S.mode,v=>S.mode=v);chips($('#tchips'),TIMES,S.timer,v=>S.timer=+v);
+ const r=S.run;$('#bStart').disabled=!!r;$('#bPause').disabled=!r;$('#bStop').disabled=!r;$('#bPause').textContent=r&&r.paused?'Resume':'Pause';
+ document.querySelectorAll('.chip').forEach(b=>b.disabled=!!r);
+ $('#stage').dataset.m='';tick();logV()}
+function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}}
+$('#bStart').onclick=()=>{unlock();S.run={t0:Date.now(),pausedMs:0,pAt:0,paused:false,rang:false};lastCue=-1;save();bell();wake(true);draw()};
+$('#bPause').onclick=()=>{const r=S.run;if(!r)return;unlock();if(r.paused){r.pausedMs+=Date.now()-r.pAt;r.paused=false;wake(true)}else{r.pAt=Date.now();r.paused=true}breathPhase='';$('#stage').dataset.m='';save();draw()};
+$('#bStop').onclick=()=>{const r=S.run;if(!r)return;unlock();const e=elapsed(),a=ed(r.t0),b=ed(Date.now());
+ const row={date:a.d,page:'Meditation',start:a.t,end:b.t,min:Math.round(e/6)/10,mode:S.timer?'Countdown':'Start/Stop',timerSet:S.timer||'',result:MODES.find(x=>x[0]===S.mode)[1],details:'',notes:$('#note').value.trim(),id:'meditation-'+r.t0};
+ S.log.push(row);S.run=null;$('#note').value='';save();bell();wake(false);window.toSheet&&toSheet(row);draw()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.run&&!S.run.paused)wake(true)});
+let SH=[];addEventListener('load',()=>window.sheetLog&&sheetLog('Meditation',r=>{SH=r||[];logV()}));
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function logV(){const L=(window.mergeLog?mergeLog(S.log,SH):[...S.log]).slice().reverse().slice(0,15);
+ $('#logT').innerHTML=L.length?`<table><tr><th>Date</th><th>Start</th><th>Min</th><th>Mode</th><th>Note</th></tr>${L.map(x=>`<tr><td>${esc(String(x.date).slice(5))}</td><td>${esc(x.start)}</td><td>${esc(x.min)}</td><td>${esc(x.result)}</td><td>${esc(x.notes)}</td></tr>`).join('')}</table>`:'<p class="lbl">No sessions yet.</p>'}
+draw();tk=setInterval(tick,250);
+})();
+</script>
+<script src="sync.js"></script>
+<script src="../fe.js" data-page="Meditation"></script>
+</body>
+</html>
