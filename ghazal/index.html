@@ -13,11 +13,18 @@
 </main></div>
 <script>window.ACT={"page": "Ghazal", "presets": [10], "intro": "One sher a session, in order. Read it on your own first, tap words you don’t know, then reveal the meaning."};
 
-var G=[]; /* ghazals go here once chosen: {title,poet,singer,listen,shers:[{ur,words:{word:meaning},meaning}]} */
-ACT.render=function(api){
- if(!G.length){api.el.innerHTML='<div class="card"><p class="big">No ghazal added yet</p><p style="margin:0">Pick the first ghazal and it goes here, one sher a session, with tap-to-define words and the meaning to reveal.</p></div>';return}
-};
-ACT.result=function(){return{result:'Session',details:G.length?G[0].title:'No ghazal yet'}};
+var G={title:'Dasht-e-Tanhai',ur:'دشتِ تنہائی',poet:'Faiz Ahmed Faiz',singer:'Iqbal Bano',composer:'Mehdi Zaheer',form:'A nazm (a poem with one running theme), not a ghazal',
+ about:'Someone alone in a wilderness feels a far-away beloved so vividly, through their voice, their nearness and the memory of them, that the loneliness fills with their presence. By the end, it feels as if the day of separation is ending and the night of meeting has come.',
+ words:[['دشت','dasht','wilderness, desert'],['تنہائی','tanhai','loneliness'],['جانِ جہاں','jaan-e-jahan','beloved (literally, life of the world)'],['لرزاں','larzaan','trembling'],['سایہ','saaya','shadow'],['سراب','saraab','mirage'],['رخسار','rukhsaar','cheek'],['قرب','qurb','nearness'],['شیریں','shireen','sweet'],['ہجر','hijr','separation from a beloved'],['فراق','firaaq','parting, separation'],['وصل','wasl','union, meeting'],['گماں','gumaan','a feeling or fancy that something is so']]};
+function st(api){api.S.known=api.S.known||{};api.S.tap=api.S.tap||[];return api.S}
+ACT.onStart=function(api){st(api).tap=[];api.save()};
+ACT.render=function(api){var s=st(api);
+ api.el.innerHTML='<div class="card"><p class="big" style="margin:0">'+G.title+' <span dir="rtl" lang="ur" style="font-weight:400">'+G.ur+'</span></p><p class="lbl" style="margin:2px 0 8px">Poem by '+G.poet+' \u00b7 sung by '+G.singer+' \u00b7 music by '+G.composer+'</p><p style="margin:0 0 6px">'+G.about+'</p><p class="lbl" style="margin:0">'+G.form+'. The poem is still under copyright, so its words aren\u2019t on this page. Read it on Rekhta or listen along, and use the words below.</p></div>'+
+ '<div class="card"><p class="lbl" style="margin:0 0 6px">Listen along: search YouTube for \u201cIqbal Bano Dasht-e-Tanhai\u201d. A link goes here once one is checked.</p></div>'+
+ '<h2>Words to practise</h2><p class="lbl">Tap a word to show its meaning and save it to your list for this session.</p>'+
+ G.words.map(function(w,i){var open=s.tap.indexOf(i)>=0;return'<button class="cat" data-w="'+i+'"><span dir="rtl" lang="ur" style="font-size:22px">'+w[0]+'</span><span>'+w[1]+(open?' \u00b7 '+w[2]:'')+'</span></button>'}).join('')};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-w]');if(!b)return;var api=window.ACTAPI,s=st(api),i=+b.dataset.w;if(s.tap.indexOf(i)<0)s.tap.push(i);api.save();api.refresh()});
+ACT.result=function(api){var s=st(api),t=s.tap.map(function(i){return G.words[i][1]});return{result:G.title,details:t.length?'words: '+t.join(', '):''}};
 
 </script>
 <script>(function(){var o=window.ACT.render;window.ACT.render=function(api){window.ACTAPI=api;o&&o(api)}})();</script>
