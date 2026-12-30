@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuffle</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#3f6e8c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shuffle">
+<link rel="stylesheet" href="../act.css"></head><body><div class="wrap">
+<header><h1 id="title"></h1><div id="feSlot" style="margin:6px 0 10px"></div><p class="sub" id="sub"></p></header>
+<main>
+<div class="tbar"><div class="chips" id="chips"></div><div class="clock" id="clock">0:00</div><p class="state" id="state" aria-live="polite"></p>
+<div class="ctl"><button class="go" id="go">Start</button><button class="stop" id="stopB" disabled>Stop</button></div>
+<textarea id="note" placeholder="Notes: how it went, how it felt (saved when you tap Stop)"></textarea></div>
+<div id="content"></div>
+<h2>Log</h2><div id="logT"></div><p class="lbl" id="syncL"></p>
+</main></div>
+<script>window.ACT={"page": "Shuffle", "presets": [5, 10], "intro": "Tap a move to open its follow-along video, then drill it."};
+
+var M=[['Running man','Lift one knee while the other foot slides back, alternating with no pause.','https://www.youtube.com/watch?v=4ZvD9p8Btdk','BASICS OF SHUFFLING: The Running Man'],['T-step','Land one foot to the side on the heel, toes in, roll to the ball of the foot, and repeat to travel sideways.','https://www.youtube.com/watch?v=FW79-ldvYag','Shuffling Tutorial: Running Man & T-Step for Beginners']];
+function st(api){if(api.S.i==null)api.S.i=0;return api.S}
+ACT.render=function(api){var s=st(api),on=api.started();
+ api.el.innerHTML=M.map(function(m,i){return'<div class="card"><button class="cat" data-i="'+i+'" aria-pressed="'+(s.i===i)+'"'+(on?' disabled':'')+'><span class="big" style="margin:0">'+m[0]+'</span></button><p style="margin:6px 0">'+m[1]+'</p><p style="margin:0"><a href="'+m[2]+'" target="_blank" rel="noopener">\u25b6 '+api.esc(m[3])+'</a></p></div>'}).join('')+
+ '<p class="lbl">Backup for both: <a href="https://www.youtube.com/watch?v=QWexu2cYsaY" target="_blank" rel="noopener">Running man and T step Tutorial</a>. The videos were picked by title and haven\u2019t been checked yet. Step descriptions from Fuego Dance.</p>'};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(!b)return;var api=window.ACTAPI;st(api).i=+b.dataset.i;api.save();api.refresh()});
+ACT.result=function(api){return{result:M[st(api).i][0],details:''}};
+
+</script>
+<script>(function(){var o=window.ACT.render;window.ACT.render=function(api){window.ACTAPI=api;o&&o(api)}})();</script>
+<script src="../sync.js"></script><script src="../act.js"></script><script src="../fe.js" data-page="Shuffle"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body></html>

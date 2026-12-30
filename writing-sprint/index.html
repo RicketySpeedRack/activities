@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing sprint</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#3f6e8c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Writing">
+<link rel="stylesheet" href="../act.css"></head><body><div class="wrap">
+<header><h1 id="title"></h1><div id="feSlot" style="margin:6px 0 10px"></div><p class="sub" id="sub"></p></header>
+<main>
+<div class="tbar"><div class="chips" id="chips"></div><div class="clock" id="clock">0:00</div><p class="state" id="state" aria-live="polite"></p>
+<div class="ctl"><button class="go" id="go">Start</button><button class="stop" id="stopB" disabled>Stop</button></div>
+<textarea id="note" placeholder="Notes: how it went, how it felt (saved when you tap Stop)"></textarea></div>
+<div id="content"></div>
+<h2>Log</h2><div id="logT"></div><p class="lbl" id="syncL"></p>
+</main></div>
+<script>window.ACT={"page": "Writing sprint", "presets": [20], "intro": "Write a messy draft and don’t edit while the timer runs."};
+
+function st(api){api.S.ch=api.S.ch||'';api.S.tot=api.S.tot||{};return api.S}
+ACT.render=function(api){var s=st(api),T=Object.entries(s.tot).sort(function(a,b){return b[1]-a[1]});
+ api.el.innerHTML='<div class="card"><label class="lbl" for="ch">Project and chapter</label><input id="ch" type="text" value="'+api.esc(s.ch)+'" placeholder="Book, chapter 3" style="width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit">'+
+ '<label class="lbl" for="wc" style="display:block;margin-top:10px">Words written this sprint (type it before you tap Stop)</label><input id="wc" type="number" min="0" inputmode="numeric" value="'+(s.wc||'')+'"></div>'+
+ '<h2>Words per chapter</h2>'+(T.length?'<table><tbody>'+T.map(function(t){return'<tr><td>'+api.esc(t[0])+'</td><td style="text-align:right">'+t[1].toLocaleString()+'</td></tr>'}).join('')+'</tbody></table>':'<p class="lbl">No sprints yet.</p>')};
+document.addEventListener('input',function(e){var api=window.ACTAPI;if(!api)return;if(e.target.id==='ch'){api.S.ch=e.target.value;api.save()}if(e.target.id==='wc'){api.S.wc=e.target.value;api.save()}});
+ACT.result=function(api){var s=st(api),w=+s.wc||0,c=s.ch.trim()||'Untitled';s.tot[c]=(s.tot[c]||0)+w;s.wc='';return{result:w+' words',details:c}};
+
+</script>
+<script>(function(){var o=window.ACT.render;window.ACT.render=function(api){window.ACTAPI=api;o&&o(api)}})();</script>
+<script src="../sync.js"></script><script src="../act.js"></script><script src="../fe.js" data-page="Writing sprint"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body></html>

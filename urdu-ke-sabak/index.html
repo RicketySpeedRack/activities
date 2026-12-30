@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urdu ke sabak</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#2f7d74"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Urdu sabak">
+<link rel="stylesheet" href="../act.css"></head><body><div class="wrap">
+<header><h1 id="title"></h1><div id="feSlot" style="margin:6px 0 10px"></div><p class="sub" id="sub"></p></header>
+<main>
+<div class="tbar"><div class="chips" id="chips"></div><div class="clock" id="clock">0:00</div><p class="state" id="state" aria-live="polite"></p>
+<div class="ctl"><button class="go" id="go">Start</button><button class="stop" id="stopB" disabled>Stop</button></div>
+<textarea id="note" placeholder="Notes: how it went, how it felt (saved when you tap Stop)"></textarea></div>
+<div id="content"></div>
+<h2>Log</h2><div id="logT"></div><p class="lbl" id="syncL"></p>
+</main></div>
+<script>window.ACT={"page": "Urdu ke sabak", "presets": [5, 10], "intro": "Paste in the Urdu your parents teach you, then clean a note up or write it in Urdu script."};
+
+function st(api){api.S.notes=api.S.notes||[];if(api.S.sel==null)api.S.sel=-1;api.S.mode=api.S.mode||'Clean-up';return api.S}
+ACT.render=function(api){var s=st(api),on=api.started();
+ var h='<div class="card"><p class="lbl" style="margin:0 0 6px">Mode</p><div class="chips">'+['Clean-up','Write in Urdu'].map(function(m){return'<button class="chip" data-m="'+m+'" aria-pressed="'+(s.mode===m)+'"'+(on?' disabled':'')+'>'+m+'</button>'}).join('')+'</div>'+
+ '<p style="margin:8px 0 0">'+(s.mode==='Clean-up'?'Pick a rough note and rewrite it neatly.':'Rewrite a note in Urdu script.')+'</p></div>';
+ h+='<h2>Your rough notes</h2><p class="lbl">Saved on this phone only, never to your sheet.</p>';
+ h+=s.notes.length?s.notes.map(function(n,i){return'<button class="cat" data-n="'+i+'" aria-pressed="'+(s.sel===i)+'"><span>'+api.esc(n.slice(0,80))+(n.length>80?'\u2026':'')+'</span></button>'}).join(''):'<p class="lbl">No notes yet.</p>';
+ if(s.sel>=0&&s.notes[s.sel])h+='<div class="card" style="margin-top:10px"><p style="white-space:pre-wrap;margin:0">'+api.esc(s.notes[s.sel])+'</p><p style="text-align:right;margin:8px 0 0"><button data-del="'+s.sel+'" style="min-height:36px">Remove this note</button></p></div>';
+ h+='<textarea id="newn" placeholder="Paste a rough note from Keep"></textarea><button id="addn" style="margin-top:6px;width:100%">Add note</button>';
+ api.el.innerHTML=h};
+document.addEventListener('click',function(e){var api=window.ACTAPI;if(!api)return;var s=st(api),b=e.target.closest('[data-m],[data-n],[data-del],#addn');if(!b)return;
+ if(b.dataset.m)s.mode=b.dataset.m;else if(b.dataset.n!=null)s.sel=+b.dataset.n;else if(b.dataset.del!=null){if(!confirm('Remove this note from the page?'))return;s.notes.splice(+b.dataset.del,1);s.sel=-1}
+ else{var v=document.getElementById('newn').value.trim();if(!v)return;s.notes.push(v);s.sel=s.notes.length-1}api.save();api.refresh()});
+ACT.result=function(api){var s=st(api);return{result:s.mode,details:s.sel>=0?'Note '+(s.sel+1):''}};
+
+</script>
+<script>(function(){var o=window.ACT.render;window.ACT.render=function(api){window.ACTAPI=api;o&&o(api)}})();</script>
+<script src="../sync.js"></script><script src="../act.js"></script><script src="../fe.js" data-page="Urdu ke sabak"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body></html>

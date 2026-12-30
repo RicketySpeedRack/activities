@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public speaking</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#c2552d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Speaking">
+<link rel="stylesheet" href="../act.css"></head><body><div class="wrap">
+<header><h1 id="title"></h1><div id="feSlot" style="margin:6px 0 10px"></div><p class="sub" id="sub"></p></header>
+<main>
+<div class="tbar"><div class="chips" id="chips"></div><div class="clock" id="clock">0:00</div><p class="state" id="state" aria-live="polite"></p>
+<div class="ctl"><button class="go" id="go">Start</button><button class="stop" id="stopB" disabled>Stop</button></div>
+<textarea id="note" placeholder="Notes: how it went, how it felt (saved when you tap Stop)"></textarea></div>
+<div id="content"></div>
+<h2>Log</h2><div id="logT"></div><p class="lbl" id="syncL"></p>
+</main></div>
+<script>window.ACT={"page": "Public speaking", "presets": [1, 2, 5], "intro": "Speak out loud, alone. Pick a drill, set a target length, then rate yourself."};
+
+var DR=[['Impromptu','A random topic: 30 seconds to think, then speak for 1 to 2 minutes.'],['Prepared','Practise a talk you have coming up, to a target length.'],['Story','Tell a short story with a beginning, a turn and an ending.'],['Explain it simply','Explain one idea from your work so a first-year student would get it.']];
+var TOP=['The best meal you\u2019ve ever had','A skill everyone should learn','Why winter is underrated','A city you\u2019d move to','The best advice you\u2019ve been given','Something you changed your mind about','How to make a good first impression','A small habit that changed your week','Your favourite season and why','What makes a good team','Something you\u2019d teach a ten-year-old','A trip that surprised you','Why people should learn another language','The most useful app on your phone','What you\u2019d do with an extra hour a day','A book or show you\u2019d recommend','How to give useful feedback','The best way to start a morning','A tradition worth keeping','What makes a meeting worth having','How to decide between two good options','A goal for this year','Something you\u2019re proud of','Why cooking at home matters','How to stay calm under pressure','A rule you\u2019d change at work','What good customer service looks like','The value of saying no','A place in your city everyone should visit','What you\u2019d say to yourself ten years ago'];
+function st(api){api.S.d=api.S.d||'Impromptu';api.S.r=api.S.r||{};return api.S}
+var rec=null,chunks=[],url='';
+ACT.onStart=function(api){var s=st(api);s.r={};s.cue=0;if(s.d==='Impromptu'&&!s.topic)s.topic=TOP[Math.floor(Math.random()*TOP.length)];api.save()};
+ACT.onTick=function(api,a,R){if(!R.min)return;var s=st(api),T=R.min*60000,c=s.cue||0;
+ if(c<1&&a>=T/2){s.cue=1;cue();api.save()}else if(c<2&&T>60000&&a>=T-30000){s.cue=2;cue();api.save()}};
+function cue(){try{navigator.vibrate&&navigator.vibrate(120);var x=new(window.AudioContext||window.webkitAudioContext)(),o=x.createOscillator(),g=x.createGain();o.frequency.value=660;g.gain.value=.08;o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.15)}catch(e){}}
+ACT.render=function(api){var s=st(api),on=api.started(),R=[['p','Clear point'],['pace','Pace'],['f','Few filler words']];
+ var h='<div class="card"><p class="lbl" style="margin:0 0 6px">Drill</p><div class="chips">'+DR.map(function(d){return'<button class="chip" data-d="'+d[0]+'" aria-pressed="'+(s.d===d[0])+'"'+(on?' disabled':'')+'>'+d[0]+'</button>'}).join('')+'</div>'+
+ '<p style="margin:8px 0 0">'+api.esc((DR.find(function(d){return d[0]===s.d})||DR[0])[1])+'</p>';
+ if(s.d==='Impromptu')h+='<p class="lbl" style="margin:10px 0 0">Topic</p><p class="big">'+api.esc(s.topic||'Tap New topic')+'</p><button data-new="1"'+(on?' disabled':'')+'>New topic</button>';
+ else h+='<label class="lbl" for="tp" style="display:block;margin-top:10px">Topic or talk</label><input id="tp" type="text" value="'+api.esc(s.topic2||'')+'" style="width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit">';
+ h+='<p class="lbl" style="margin:10px 0 0">A countdown gives a soft cue at halfway and 30 seconds before the end.</p></div>';
+ h+='<div class="card"><p class="lbl" style="margin:0 0 6px">Record yourself (optional). The recording stays on this phone and never goes to your sheet.</p><div class="row"><button data-rec="1">'+(rec?'Stop recording':'Record')+'</button>'+(url?'<button data-play="1">Play back</button>':'')+'</div><audio id="pb" '+(url?'src="'+url+'"':'')+'></audio></div>';
+ h+='<div class="card"><p class="lbl" style="margin:0 0 6px">Rate this go, 1 to 5, then tap Stop</p>'+R.map(function(r){return'<p style="margin:6px 0 2px">'+r[1]+'</p><div class="chips">'+[1,2,3,4,5].map(function(n){return'<button class="chip" data-rate="'+r[0]+'" data-n="'+n+'" aria-pressed="'+(s.r[r[0]]===n)+'">'+n+'</button>'}).join('')+'</div>'}).join('')+'<p class="lbl" style="margin:8px 0 0">Use the notes box for one thing to try next time.</p></div>';
+ api.el.innerHTML=h};
+document.addEventListener('click',function(e){var api=window.ACTAPI;if(!api)return;var s=st(api),b=e.target.closest('[data-d],[data-new],[data-rate],[data-rec],[data-play]');if(!b)return;
+ if(b.dataset.d){s.d=b.dataset.d}else if(b.dataset.new){s.topic=TOP[Math.floor(Math.random()*TOP.length)]}else if(b.dataset.rate){s.r[b.dataset.rate]=+b.dataset.n}
+ else if(b.dataset.play){var p=document.getElementById('pb');p&&p.play();return}
+ else if(b.dataset.rec){if(rec){rec.stop();return}if(!navigator.mediaDevices||!window.MediaRecorder){alert('Recording isn\u2019t available in this browser.');return}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(m){chunks=[];rec=new MediaRecorder(m);rec.ondataavailable=function(ev){chunks.push(ev.data)};rec.onstop=function(){m.getTracks().forEach(function(t){t.stop()});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType}));rec=null;api.refresh()};rec.start();api.refresh()}).catch(function(){alert('No microphone access.')});return}
+ api.save();api.refresh()});
+document.addEventListener('input',function(e){if(e.target.id==='tp'){var api=window.ACTAPI;api.S.topic2=e.target.value;api.save()}});
+ACT.result=function(api){var s=st(api),r=s.r,t=s.d==='Impromptu'?s.topic:(s.topic2||'');var out={result:s.d,details:[t,'point '+(r.p||'-')+', pace '+(r.pace||'-')+', filler '+(r.f||'-')].filter(Boolean).join(' \u00b7 ')};if(s.d==='Impromptu')s.topic='';return out};
+
+</script>
+<script>(function(){var o=window.ACT.render;window.ACT.render=function(api){window.ACTAPI=api;o&&o(api)}})();</script>
+<script src="../sync.js"></script><script src="../act.js"></script><script src="../fe.js" data-page="Public speaking"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body></html>

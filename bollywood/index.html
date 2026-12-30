@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bollywood hook steps</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#b5841c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hook steps">
+<link rel="stylesheet" href="../act.css"></head><body><div class="wrap">
+<header><h1 id="title"></h1><div id="feSlot" style="margin:6px 0 10px"></div><p class="sub" id="sub"></p></header>
+<main>
+<div class="tbar"><div class="chips" id="chips"></div><div class="clock" id="clock">0:00</div><p class="state" id="state" aria-live="polite"></p>
+<div class="ctl"><button class="go" id="go">Start</button><button class="stop" id="stopB" disabled>Stop</button></div>
+<textarea id="note" placeholder="Notes: how it went, how it felt (saved when you tap Stop)"></textarea></div>
+<div id="content"></div>
+<h2>Log</h2><div id="logT"></div><p class="lbl" id="syncL"></p>
+</main></div>
+<script>window.ACT={"page": "Bollywood hook steps", "presets": [5, 10], "intro": "Pick a song and drill its hook step, so you can join in at Desi events."};
+
+var S=[['What Jhumka','Rocky Aur Rani Kii Prem Kahaani (2023)','Alia Bhatt\u2019s small, subtle step'],['Gallan Goodiyaan','Dil Dhadakne Do (2015)',''],['Kala Chashma','Baar Baar Dekho (2016)','The viral wedding version: a pretend collapse, dropping to the floor and arching the back on the beat. This is a wedding routine, not the film\u2019s own step'],['Ghungroo','War (2019)',''],['Nach Punjaban','Jug Jug Jeeyo (2022)',''],['Jhoome Jo Pathaan','Pathaan (2023)','Shah Rukh Khan\u2019s move'],['Jamal Kudu','Animal (2023)','Dancing with a glass balanced on your head'],['Tauba Tauba','Bad Newz (2024)','Quick leg moves with hand gestures, made to be easy'],['Ghagra','Yeh Jawaani Hai Deewani (2013)','Spin your partner, then finish in a pose'],['Chaiyya Chaiyya','Dil Se (1998)','']];
+function st(api){if(api.S.i==null)api.S.i=0;return api.S}
+ACT.render=function(api){var s=st(api),on=api.started(),c=S[s.i];
+ api.el.innerHTML='<div class="card"><p class="big">'+api.esc(c[0])+'</p><p class="lbl" style="margin:0">'+api.esc(c[1])+'</p><p style="margin:8px 0 0"><b>Hook step:</b> '+api.esc(c[2]||'Not described yet')+'</p><p class="lbl" style="margin:8px 0 0">Tutorial: none checked yet.</p></div>'+
+ '<h2>Songs</h2>'+S.map(function(x,i){return'<button class="cat" data-s="'+i+'" aria-pressed="'+(s.i===i)+'"'+(on?' disabled':'')+'><span>'+api.esc(x[0])+'</span><span class="lbl">'+api.esc(x[1].replace(/ \(\d+\)/,''))+'</span></button>'}).join('')};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-s]');if(!b)return;var api=window.ACTAPI;st(api).i=+b.dataset.s;api.save();api.refresh()});
+ACT.result=function(api){var s=st(api);return{result:S[s.i][0],details:S[s.i][1]}};
+
+</script>
+<script>(function(){var o=window.ACT.render;window.ACT.render=function(api){window.ACTAPI=api;o&&o(api)}})();</script>
+<script src="../sync.js"></script><script src="../act.js"></script><script src="../fe.js" data-page="Bollywood hook steps"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body></html>

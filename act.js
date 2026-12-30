@@ -15,7 +15,7 @@ $('#chips').onclick=function(e){var b=e.target.closest('[data-t]');if(!b||S.run)
 function tick(){var R=S.run,now=Date.now();
  $('#go').textContent=R?(R.paused?'Resume':'Pause'):'Start';$('#stopB').disabled=!R;
  if(!R){$('#clock').textContent=S.pick?fmt(S.pick*60000):'0:00';$('#state').textContent='';return}
- var a=act(R,now);
+ var a=act(R,now);A.onTick&&typeof api!=='undefined'&&A.onTick(api,a,R);
  if(R.min){var left=R.min*60000-a;$('#clock').textContent=fmt(left);
   if(left<=0&&!R.chimed){R.chimed=1;save();beep()}
   $('#state').textContent=R.paused?'Paused':left>0?R.min+' min countdown':'Time\u2019s up. Finish what you\u2019re on, then tap Stop.'}

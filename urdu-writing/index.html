@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urdu writing</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#6b4c8a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Urdu writing">
+<link rel="stylesheet" href="../act.css"></head><body><div class="wrap">
+<header><h1 id="title"></h1><div id="feSlot" style="margin:6px 0 10px"></div><p class="sub" id="sub"></p></header>
+<main>
+<div class="tbar"><div class="chips" id="chips"></div><div class="clock" id="clock">0:00</div><p class="state" id="state" aria-live="polite"></p>
+<div class="ctl"><button class="go" id="go">Start</button><button class="stop" id="stopB" disabled>Stop</button></div>
+<textarea id="note" placeholder="Notes: how it went, how it felt (saved when you tap Stop)"></textarea></div>
+<div id="content"></div>
+<h2>Log</h2><div id="logT"></div><p class="lbl" id="syncL"></p>
+</main></div>
+<script>window.ACT={"page": "Urdu writing", "presets": [5], "intro": "Pick a prompt and write your answer on paper. Work out the spelling yourself first."};
+
+var D=["آج میں نے کون سی تین چیزیں کیں؟","آج میں نے کیا کھایا؟","آج کا موسم کیسا تھا؟","آج میں کس سے ملی؟","آج مجھے کس بات پر خوشی ہوئی؟","آج کون سی بات مشکل لگی؟","کل میں کیا کرنا چاہتی ہوں؟","میرے کمرے میں کیا کیا ہے؟","آج میری بلی کیا کر رہی تھی؟","مجھے اپنے بچپن کی کون سی بات یاد ہے؟","امی کا کون سا کھانا مجھے سب سے اچھا لگتا ہے؟","اس ہفتے میں نے کون سی نئی چیز سیکھی؟","میں کس کا شکریہ ادا کرنا چاہتی ہوں، اور کیوں؟","آج میں نے کون سی ورزش کی؟","میرا پسندیدہ گانا کون سا ہے، اور کیوں؟","اگر آج چھٹی ہوتی تو میں کیا کرتی؟","آج میں نے کیا خریدا، یا کیا خریدنا ہے؟","اپنے ایک دوست کے بارے میں تین باتیں۔","آج میں نے کیا پڑھا، دیکھا یا سنا؟","میرا اگلا سفر کہاں ہوگا، اور وہاں میں کیا دیکھنا چاہتی ہوں؟"];
+function st(api){if(api.S.i==null)api.S.i=0;return api.S}
+ACT.render=function(api){var s=st(api),i=s.i%D.length;
+ api.el.innerHTML='<div class="card"><p class="lbl" style="margin:0">Prompt '+(i+1)+' of '+D.length+'</p><p dir="rtl" lang="ur" style="font-size:26px;line-height:1.9;margin:8px 0;font-family:\'Noto Nastaliq Urdu\',\'Jameel Noori Nastaleeq\',serif">'+D[i]+'</p>'+
+ '<div class="row"><button data-p="-1">Previous</button><button data-p="1">Skip</button></div></div>'+
+ '<p class="lbl">To check it, send a photo of the page in the chat and Claude will flag spelling. If the handwriting is hard to read, type it with Gboard\u2019s Urdu keyboard instead.</p>'};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;var api=window.ACTAPI,s=st(api);s.i=(s.i+ +b.dataset.p+D.length)%D.length;api.save();api.refresh()});
+ACT.result=function(api){var s=st(api),i=s.i%D.length;return{result:'Prompt '+(i+1),details:D[i]}};
+ACT.onStop=function(api){var s=st(api);s.i=(s.i+1)%D.length};
+
+</script>
+<script>(function(){var o=window.ACT.render;window.ACT.render=function(api){window.ACTAPI=api;o&&o(api)}})();</script>
+<script src="../sync.js"></script><script src="../act.js"></script><script src="../fe.js" data-page="Urdu writing"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body></html>

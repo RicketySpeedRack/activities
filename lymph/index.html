@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lymph</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#2f7d74"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lymph">
+<link rel="stylesheet" href="../act.css"></head><body><div class="wrap">
+<header><h1 id="title"></h1><div id="feSlot" style="margin:6px 0 10px"></div><p class="sub" id="sub"></p></header>
+<main>
+<div class="tbar"><div class="chips" id="chips"></div><div class="clock" id="clock">0:00</div><p class="state" id="state" aria-live="polite"></p>
+<div class="ctl"><button class="go" id="go">Start</button><button class="stop" id="stopB" disabled>Stop</button></div>
+<textarea id="note" placeholder="Notes: how it went, how it felt (saved when you tap Stop)"></textarea></div>
+<div id="content"></div>
+<h2>Log</h2><div id="logT"></div><p class="lbl" id="syncL"></p>
+</main></div>
+<script>window.ACT={"page": "Lymph", "presets": [], "intro": "Very light pressure that moves only the skin. Clearing first, then your routine. Skip anything that hurts."};
+
+var CLR=['Collarbones: 5 gentle pumps','Neck, then in front of and behind the ears: 5 pumps','Armpits: 5 pumps','Abdomen: deep belly breaths, pressing the belly gently in as you breathe out, 5 times','Groin crease: 5 pumps','Behind the knees: 5 pumps'];
+var FACE=['Sides of the neck, below the ear down to the collarbone, 5 strokes','Chin, out along the jaw to just under the ears, 5 strokes','Beside the nose, across the cheeks to in front of the ears, 5 strokes','Under the eyes, inner corner out to the temple, ring finger, barely touching, 5 strokes','Forehead, centre out to the temples, then down in front of the ears to the collarbones, 5 strokes','Scalp: small circles from the hairline back to the base of the skull, 5 times','Scalp: stroke down behind the ears and the neck to the collarbones, 5 times'];
+var LEG=['Belly breathing, 5 breaths','Upper leg: inner thigh skin stretched outward and up, top down to above the knee, 5 each leg','Behind the knee: light press and roll up, 5 each leg','Lower leg: shin and calf stretched upward, knee down to ankle, 5 each leg','Toes: stroke tip to base, once each'];
+var SEC={'Face':{m:FACE,v:'https://www.youtube.com/watch?v=hW7jZsRcO2A'},'Lower body':{m:LEG,v:'https://www.youtube.com/watch?v=KqB9NSrrTi4',note:'Sit with the leg supported.'},'Full body':{m:FACE.concat(LEG),v:'https://www.youtube.com/watch?v=BFiv-zj8oog'}};
+function st(api){api.S.sec=api.S.sec||'Face';api.S.t=api.S.t||{};return api.S}
+ACT.onStop=function(api){api.S.t={}};
+function list(api,pre,arr,t){return'<ul style="list-style:none;padding:0;margin:0">'+arr.map(function(x,i){var k=pre+i;return'<li><label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)"><input type="checkbox" data-t="'+k+'"'+(t[k]?' checked':'')+' style="width:22px;height:22px;flex:none;margin-top:2px"><span>'+api.esc(x)+'</span></label></li>'}).join('')+'</ul>'}
+ACT.render=function(api){var s=st(api),on=api.started(),S=SEC[s.sec];
+ api.el.innerHTML='<div class="chips" style="margin-bottom:10px">'+Object.keys(SEC).map(function(k){return'<button class="chip" data-sec="'+k+'" aria-pressed="'+(s.sec===k)+'"'+(on?' disabled':'')+'>'+k+'</button>'}).join('')+'</div>'+
+ '<div class="card"><h2 style="margin-top:0">1. Clearing</h2>'+list(api,'c',CLR,s.t)+'<h2>2. '+s.sec+'</h2>'+(S.note?'<p class="lbl">'+S.note+'</p>':'')+list(api,'m',S.m,s.t)+'</div>'+
+ '<p class="lbl">Follow-along: <a href="'+S.v+'" target="_blank" rel="noopener">'+s.sec+' video</a> (picked by title, not checked yet). Sources for the moves: Cleveland Clinic, NHS Gateshead, Medical News Today. All say to skip lymphatic drainage with an infection, a heart or kidney condition, or blood clots.</p>'};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-sec]');if(!b)return;var api=window.ACTAPI;st(api).sec=b.dataset.sec;api.save();api.refresh()});
+document.addEventListener('change',function(e){var k=e.target.dataset&&e.target.dataset.t;if(!k)return;var api=window.ACTAPI;st(api).t[k]=e.target.checked;api.save()});
+ACT.result=function(api){var s=st(api),n=Object.values(s.t).filter(Boolean).length,tot=CLR.length+SEC[s.sec].m.length;return{result:s.sec,details:n+' of '+tot+' moves ticked'}};
+
+</script>
+<script>(function(){var o=window.ACT.render;window.ACT.render=function(api){window.ACTAPI=api;o&&o(api)}})();</script>
+<script src="../sync.js"></script><script src="../act.js"></script><script src="../fe.js" data-page="Lymph"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body></html>
