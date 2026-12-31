@@ -22,3 +22,11 @@ textarea{width:100%;min-height:60px;font:inherit;padding:8px;border-radius:10px;
 .back{display:inline-block;color:var(--acc);text-decoration:none;margin-bottom:8px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-weight:400;font-size:12px}
 .lbl{font-size:13px;color:var(--muted)}
+.done{color:var(--ok);font-weight:700}
+.cg{font-size:14px;color:var(--muted);font-weight:600;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.ck{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ckb{flex:1;text-align:left;display:flex;flex-direction:column;align-items:flex-start;min-height:52px}
+.ckb small{color:var(--muted);font-size:12px}.ckb:disabled{opacity:.55}
+.since{min-width:96px;text-align:right;font-size:14px;color:var(--muted)}.since small{display:block;font-size:11px}
+.since.over{color:#b26a00;font-weight:600}
+.undo{color:var(--acc);min-width:96px}
