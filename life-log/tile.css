@@ -30,3 +30,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 .since{min-width:96px;text-align:right;font-size:14px;color:var(--muted)}.since small{display:block;font-size:11px}
 .since.over{color:#b26a00;font-weight:600}
 .undo{color:var(--acc);min-width:96px}
+.ckday{display:flex;align-items:center;gap:8px;margin:4px 0 2px}.ckday label{color:var(--muted);font-size:14px}
+.ckday input{font:inherit;font-size:16px;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:4px 10px;flex:1;min-width:0}
+.ckb{justify-content:center}
