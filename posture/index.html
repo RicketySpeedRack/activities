@@ -101,7 +101,7 @@ $('#title').textContent=CFG.page;$('#sub').textContent=CFG.sub;document.title=CF
 let mode='routine',sec=0,G=null,tk=null,last=0;
 function chips(){$('#tchips').innerHTML=[[0,'Start/Stop'],...CFG.presets.map(m=>[m,m+' min countdown'])].map(([v,l])=>`<button class="chip" data-t="${v}" aria-pressed="${S.timer===v}">${l}</button>`).join('');
  if(!G)$('#clock').textContent=S.timer?fmt(S.timer*60000):'0:00'}
-$('#tchips').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||G)return;S.timer=+b.dataset.t;save();chips()};
+$('#tchips').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||G)return;S.timer=+b.dataset.t;save();chips();if(S.timer)start()};
 function tabs(){const T=[['routine','Written routine']];if(CFG.video)T.push(['video','Video']);
  $('#tabs').innerHTML=T.map(([k,l])=>`<button role="tab" data-m="${k}" aria-selected="${mode===k}">${l}</button>`).join('');
  $('#secTabs').innerHTML=mode==='routine'&&CFG.sections.length>1?CFG.sections.map((s,i)=>`<button data-s="${i}" aria-selected="${sec===i}">${s.name}</button>`).join(''):'';

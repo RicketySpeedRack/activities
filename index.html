@@ -72,7 +72,8 @@ var A=[
 ['Handwriting','handwriting/','img:handwriting/icon-192.png',5,15,['Calm','Curious'],'Drills'],
 ['Writing sprint','writing-sprint/','img:writing-sprint/icon-192.png',20,60,['Curious','Energised'],'Book'],
 ['Public speaking','public-speaking/','img:public-speaking/icon-192.png',5,30,['Energised','Curious','Restless'],'Drills'],
-['Shuffle','shuffle/','img:shuffle/icon-192.png',5,20,['Bored','Energised','Restless'],'2 moves']
+['Shuffle','shuffle/','img:shuffle/icon-192.png',5,20,['Bored','Energised','Restless'],'2 moves'],
+['Reading','reading/','img:reading/icon-192.png',10,60,['Calm','Tired','Curious','Bored'],'Just reading']
 ];
 var SPEC='https://claude.ai/artifact/Mmc8MWMeyv32BKRaxLy3dE';
 var mood=null,time=null,$=function(s){return document.querySelector(s)};
@@ -90,6 +91,9 @@ function render(){
   inner=(a[1]?'':'<span class="badge">Spec</span>')+'<span class="ic">'+ic+'</span><div><div class="t">'+a[0]+'</div><div class="m">'+meta+'</div></div>';
   return a[1]?'<a class="'+cls+'" href="'+a[1]+'">'+inner+'</a>':'<a class="'+cls+'" href="'+SPEC+'" target="_blank" rel="noopener" aria-label="'+a[0]+' spec, opens your concept doc">'+inner+'</a>'}).join('')}
 render();
+/* Each page you open from here is a row in your sheet: Edmonton date and time, the page, and the mood and time you had picked. */
+$('#grid').addEventListener('click',function(e){var a=e.target.closest('a.card');if(!a||!window.toSheet)return;var t=a.querySelector('.t'),nm=t?t.textContent:'',now=Date.now(),d=new Date(now-6*36e5).toISOString();
+ toSheet({date:d.slice(0,10),page:'Launcher open',start:d.slice(11,16),end:'',min:'',mode:'Open',timerSet:'',result:nm,details:[mood?'mood '+mood:'',time?'time '+(time>=60?'1 hr+':time+' min'):''].filter(Boolean).join('; ')+(a.classList.contains('spec')?(mood||time?'; ':'')+'spec only':''),notes:'',id:'open-'+now})});
 })();
 </script>
 <script src="sync.js"></script>

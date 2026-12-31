@@ -11,7 +11,8 @@ var SH=[],tk=null,chimed=false;
 document.title=A.page;$('#title').textContent=A.page;$('#sub').textContent=A.intro||'';
 function act(R,now){return(R.paused||now)-R.at-R.pms}
 function chips(){$('#chips').innerHTML=[[0,'Start/Stop']].concat(A.presets.map(function(m){return[m,m+' min']})).map(function(a){return'<button class="chip" data-t="'+a[0]+'" aria-pressed="'+(S.pick===a[0])+'"'+(S.run?' disabled':'')+'>'+a[1]+'</button>'}).join('')}
-$('#chips').onclick=function(e){var b=e.target.closest('[data-t]');if(!b||S.run)return;S.pick=+b.dataset.t;save();chips();tick()};
+/* Tapping a timer chip (e.g. 5 min) starts it at once, so the log shows when you tapped it and which timer. Start/Stop just selects. */
+$('#chips').onclick=function(e){var b=e.target.closest('[data-t]');if(!b||S.run)return;S.pick=+b.dataset.t;save();chips();tick();if(S.pick)$('#go').click()};
 function tick(){var R=S.run,now=Date.now();
  $('#go').textContent=R?(R.paused?'Resume':'Pause'):'Start';$('#stopB').disabled=!R;
  if(!R){$('#clock').textContent=S.pick?fmt(S.pick*60000):'0:00';$('#state').textContent='';return}

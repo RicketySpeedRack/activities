@@ -130,6 +130,18 @@ details ol{margin:0;padding-left:22px;color:var(--ink)}details li{padding:3px 0}
       <textarea id="notes"></textarea>
       <div class="saved" id="saved"></div>
     </section>
+    <section class="sess" id="svSec">
+      <div class="hd"><h2>Saved workouts</h2><div class="rule"><i></i><b></b></div></div>
+      <div class="sub">Workouts you pull out of your Instagram saves. Each one is saved to your sheet with the date and time you added it.</div>
+      <ul id="svList" style="list-style:none;margin:8px 0 0;padding:0"></ul>
+      <button id="svClr" type="button" hidden style="margin:8px 0 0;min-height:36px;padding:0 12px;background:transparent;color:var(--cran);border:1px solid var(--cran);font-weight:500">Clear all</button>
+      <div style="display:grid;gap:8px;margin-top:12px">
+        <input id="svName" placeholder="Workout name (e.g. 10 min core)" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink);font:inherit">
+        <input id="svLink" type="url" inputmode="url" autocapitalize="off" placeholder="Link to the post (optional)" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink);font:inherit">
+        <textarea id="svNote" placeholder="Moves, sets, reps (optional)" style="width:100%;min-height:80px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink);font:inherit"></textarea>
+        <button id="svAdd" type="button" class="go" style="background:var(--band);color:var(--chalk);justify-self:start">Add workout</button>
+      </div>
+    </section>
   </div>
 
   <style>
@@ -197,6 +209,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+/* Edmonton wall clock (UTC-6 all year), whatever zone the phone is set to; used for 'today' */
+const edNow=()=>{const d=new Date(Date.now()-6*36e5);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds())};
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const clockFmt=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${pad(m)}:${pad(x)}`:`${pad(m)}:${pad(x)}`};
@@ -310,7 +324,7 @@ const GYM={
 };
 const KINDS={0:['Climbing','Yoga','Other'],1:['Morning','Gym'],2:['Morning','Physio'],3:['Morning','Gym'],4:['Morning','Climbing'],5:['Morning','Gym'],6:['Free day','Walk','Gym','Other']};
 
-let pending=true,view=ymd(new Date()),tab='plan',kind=null,db=null,ready=false,days={},sessions=[],active=null,saveT=null,queue=Promise.resolve(),armed=null,armT=null,dirty=false,unlocked=false,lastLog='',pick=null,unsent=[],keepLocal=false;
+let pending=true,view=ymd(edNow()),tab='plan',kind=null,db=null,ready=false,days={},sessions=[],active=null,saveT=null,queue=Promise.resolve(),armed=null,armT=null,dirty=false,unlocked=false,lastLog='',pick=null,unsent=[],keepLocal=false;
 
 function setArm(k,btn,label,orig){if(armed===k){armed=null;clearTimeout(armT);return true}armed=k;btn.textContent=label;clearTimeout(armT);armT=setTimeout(()=>{armed=null;btn.textContent=orig},4000);return false}
 
@@ -347,7 +361,7 @@ const FAC_ADD={'C2 · Lateral step-down / heel tap':['C2b · Standing cable hip 
 const facBlocks=bl=>bl.map(([bt,bn,nl,ex])=>[bt,bn,nl,ex.flatMap(e=>{const n=e[0];const r=n in FAC_SWAP?FAC_SWAP[n]:e;const out=r?[r]:[];if(FAC_ADD[n])out.push(FAC_ADD[n]);return out})]);
 /* Climbing days: a tick box, plus Start/Stop that run the main timer as Climbing */
 const climbed=d=>sessions.some(x=>x.date===d&&x.kind==='Climbing');
-function climbHTML(){const today=view===ymd(new Date()),on=active&&active.kind==='Climbing';
+function climbHTML(){const today=view===ymd(edNow()),on=active&&active.kind==='Climbing';
  return `<div class="blk climb" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0"><label style="display:flex;gap:8px;align-items:center;font-size:17px"><input type="checkbox" id="climbCk" style="width:24px;height:24px"${climbed(view)?' checked':''}> Went climbing</label>${today?`<button id="climbGo" class="tm"${on||active?' hidden':''}>&#9654; Start</button><button id="climbEnd" class="tm"${on?'':' hidden'}>&#9632; Stop</button>`:''}</div>`}
 function climbSync(){const c=$('#climbCk');if(c)c.checked=climbed(view);const on=active&&active.kind==='Climbing',g=$('#climbGo'),e=$('#climbEnd');if(g)g.hidden=!!active;if(e)e.hidden=!on}
 document.addEventListener('click',e=>{const t=e.target.closest('#climbGo,#climbEnd');if(!t)return;e.stopPropagation();
@@ -355,11 +369,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('#climbGo,#climbE
 document.addEventListener('change',e=>{if(e.target.id!=='climbCk')return;const d=view,id='climb-'+d;
  if(e.target.checked){if(climbed(d))return;const s={date:d,kind:'Climbing',start:null,end:null,activeMs:0,pausedMs:0,pauses:0,tick:true};sessions=sessions.concat([{id,...s}]);
   if(db)queue=queue.then(()=>db.doc('sessions/'+id).set(s)).catch(()=>setWarn('That did not save. Check your connection.'));
-  window.toSheet&&toSheet({date:d,page:'TUT',start:'',end:'',min:'',mode:'Tick box',timerSet:'',result:'Climbing',details:'ticked, no times',notes:'',id:'tut-'+id})}
+  {const tk=edT(Date.now());window.toSheet&&toSheet({date:d,page:'TUT',start:tk.t,end:'',min:'',mode:'Tick box',timerSet:'',result:'Climbing',details:'ticked '+tk.d+' '+tk.t+' (Edmonton), no session times',notes:'',id:'tut-'+id})}}
  else{const had=sessions.some(x=>x.id===id);sessions=sessions.filter(x=>x.id!==id);if(had&&db)queue=queue.then(()=>db.doc('sessions/'+id).delete()).catch(()=>{});climbSync()}
  renderLog()});
 function renderPlan(){
- const dt=parse(view),dow=dt.getDay(),w=weekOf(view),W=WEEKS[w],sets=W?W.sets:3,isToday=view===ymd(new Date());
+ const dt=parse(view),dow=dt.getDay(),w=weekOf(view),W=WEEKS[w],sets=W?W.sets:3,isToday=view===ymd(edNow());
  $('#dayTitle').textContent=(isToday?'Today · ':'')+dt.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
  $('#wk').textContent=W?`Week ${w} of ${NW} · ${W.sets} sets · ${W.eff}. ${W.f}`:(view<WEEKS[1].from?'Week 1 starts Sunday, Dec 27. Morning sessions can start any time.':'The training block has ended. Review your Log.');
  let h=HOLI[view]?`<div class="msg">${esc(HOLI[view])}</div>`:'';
@@ -376,7 +390,7 @@ function renderPlan(){
 }
 
 function renderDays(){
- const d0=parse(view);d0.setDate(d0.getDate()-d0.getDay());const today=ymd(new Date());let h='';
+ const d0=parse(view);d0.setDate(d0.getDate()-d0.getDay());const today=ymd(edNow());let h='';
  for(let i=0;i<7;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);const k=ymd(d);
   h+=`<button data-d="${k}" aria-pressed="${k===view}"${k===today?' class="now" aria-current="date"':''}>${d.toLocaleDateString([],{weekday:'short'})}<small>${d.getDate()}</small></button>`}
  $('#days').innerHTML=h}
@@ -402,7 +416,7 @@ function save(date){
 }
 
 function renderKinds(){
- const now=new Date(),dow=parse(view).getDay(),opts=KINDS[dow],half=ymd(now)+(now.getHours()<12?'am':'pm');
+ const now=edNow(),dow=parse(view).getDay(),opts=KINDS[dow],half=ymd(now)+(now.getHours()<12?'am':'pm');
  if(active){kind=active.kind}else if(pick&&pick.half===half&&opts.includes(pick.kind)){kind=pick.kind}else{kind=now.getHours()<12?opts[0]:({0:'Yoga',6:'Walk'}[dow]||opts[opts.length-1])}
  const all=active&&!opts.includes(active.kind)?[...opts,active.kind]:opts;
  $('#kinds').innerHTML=all.map(k=>`<button data-kind="${esc(k)}" aria-pressed="${k===kind}"${active?' disabled':''}>${esc(k)}</button>`).join('');
@@ -427,8 +441,8 @@ const tio=new IntersectionObserver(es=>{timerSeen=es[0].isIntersecting;miniShow(
 $('#mPause').addEventListener('click',()=>$('#bPause').click());$('#mFin').addEventListener('click',()=>$('#bFinish').click());
 function putActive(a){active=a;keepLocal=false;renderTimer();if(!db)return;queue=queue.then(()=>a?db.doc('active/now').set(a):db.doc('active/now').delete()).catch(()=>setWarn('The timer did not save. Check your connection.'))}
 
-$('#kinds').addEventListener('click',e=>{const b=e.target.closest('button[data-kind]');if(!b||active)return;kind=b.dataset.kind;const n=new Date();pick={kind,half:ymd(n)+(n.getHours()<12?'am':'pm')};renderKinds()});
-$('#bStart').addEventListener('click',()=>{if(active)return;lastLog='';putActive({kind,date:ymd(new Date()),startedAt:Date.now(),pausedAt:null,pausedMs:0,pauses:0})});
+$('#kinds').addEventListener('click',e=>{const b=e.target.closest('button[data-kind]');if(!b||active)return;kind=b.dataset.kind;const n=edNow();pick={kind,half:ymd(n)+(n.getHours()<12?'am':'pm')};renderKinds()});
+$('#bStart').addEventListener('click',()=>{if(active)return;lastLog='';putActive({kind,date:ymd(edNow()),startedAt:Date.now(),pausedAt:null,pausedMs:0,pauses:0})});
 $('#bPause').addEventListener('click',()=>{if(!active)return;const a={...active},now=Date.now();if(a.pausedAt){a.pausedMs+=now-a.pausedAt;a.pausedAt=null}else{a.pausedAt=now;a.pauses++}putActive(a)});
 $('#bFinish').addEventListener('click',()=>{
  if(!active)return;const a={...active},now=Date.now();if(a.pausedAt){a.pausedMs+=now-a.pausedAt}
@@ -478,7 +492,7 @@ $('#prev').addEventListener('click',()=>go(-7));$('#next').addEventListener('cli
 const jump=d=>{clearTimeout(saveT);if(dirty)save(view);view=d;$('#saved').textContent='';renderPlan()};
 $('#days').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b&&b.dataset.d!==view)jump(b.dataset.d)});
 const setTab=t=>{tab=t;$('#tPlan').setAttribute('aria-pressed',t==='plan');$('#tLog').setAttribute('aria-pressed',t==='log');$('#planView').hidden=t!=='plan';$('#logView').hidden=t!=='log';document.querySelector('.dayrow').style.display=t==='plan'?'':'none';$('#days').style.display=t==='plan'?'':'none';$('#wk').style.display=t==='plan'?'':'none';if(t==='log')renderLog()};
-$('#tPlan').addEventListener('click',()=>{setTab('plan');const t=ymd(new Date());if(view!==t)jump(t)});$('#tLog').addEventListener('click',()=>setTab('log'));
+$('#tPlan').addEventListener('click',()=>{setTab('plan');const t=ymd(edNow());if(view!==t)jump(t)});$('#tLog').addEventListener('click',()=>setTab('log'));
 
 let SH=[];addEventListener('load',()=>window.sheetLog&&sheetLog('TUT',r=>{SH=r;renderLog()}));
 /* sessions logged from another copy of this page come back from the sheet */
@@ -491,7 +505,7 @@ function renderLog(){
  const notesDays=Object.values(days).filter(d=>d.notes&&d.notes.trim()).length;
  $('#kpis').innerHTML=[[s.length+xs.length,'sessions logged'],[minFmt(tot+xs.reduce((t,x)=>t+(+x.min||0)*60000,0)),'total active time'],[gym.length?minFmt(avg):'—','average gym session'],[notesDays,'days with notes']].map(([v,l])=>`<div class="kpi"><div class="big">${esc(v)}</div><span>${esc(l)}</span></div>`).join('');
  const mx=Math.max(...wk.slice(1),1);
- const tdy=ymd(new Date()),cur=weekOf(tdy)||(tdy>WEEKS[NW].to?NW:1);
+ const tdy=ymd(edNow()),cur=weekOf(tdy)||(tdy>WEEKS[NW].to?NW:1);
  $('#bars').innerHTML=Array.from({length:cur},(_,i)=>i+1).map(w=>`<div class="bar"><span>Week ${w}</span><i style="width:${(wk[w]/mx*100).toFixed(1)}%"></i><em>${Math.round(wk[w]/60000)} min</em></div>`).join('');
  $('#rows').innerHTML=s.length?s.map(x=>`<tr><td>${esc(parse(x.date).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))}</td><td>${esc(x.kind)}</td><td>${esc(tFmt(x.start))}</td><td>${esc(tFmt(x.end))}</td><td>${esc(clockFmt(x.activeMs))}</td><td>${x.pausedMs?esc(clockFmt(x.pausedMs))+' ('+esc(x.pauses)+')':''}</td><td><button data-del="${esc(x.id)}">Delete</button></td></tr>`).join('')+xs.slice().reverse().map(x=>`<tr><td>${esc(parse(x.date).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))}</td><td>${esc(x.result)}</td><td>${esc(x.start||'—')}</td><td>${esc(x.end||'—')}</td><td>${x.min!==''?esc(clockFmt((+x.min||0)*60000)):''}</td><td></td><td></td></tr>`).join(''):(xs.length?xs.slice().reverse().map(x=>`<tr><td>${esc(parse(x.date).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))}</td><td>${esc(x.result)}</td><td>${esc(x.start||'—')}</td><td>${esc(x.end||'—')}</td><td>${x.min!==''?esc(clockFmt((+x.min||0)*60000)):''}</td><td></td><td></td></tr>`).join(''):'<tr><td colspan="7" data-l="">No sessions yet. Press Start at your next workout.</td></tr>');
 }
@@ -521,7 +535,7 @@ function showMsg(t){const m=$('#msg');m.textContent=t;m.hidden=false;clearTimeou
 function setWarn(t){const w=$('#warn');w.textContent=t;w.hidden=!t}
 
 renderPlan();renderTimer();setInterval(tick,500);
-let lastDay=ymd(new Date());setInterval(()=>{const d=ymd(new Date());if(d!==lastDay){if(view===lastDay&&!document.activeElement.matches('input,textarea')){view=d;renderPlan()}lastDay=d}if(!active)renderKinds()},60000);
+let lastDay=ymd(edNow());setInterval(()=>{const d=ymd(edNow());if(d!==lastDay){if(view===lastDay&&!document.activeElement.matches('input,textarea')){view=d;renderPlan()}lastDay=d}if(!active)renderKinds()},60000);
 
 (async()=>{
  const NOSAVE='Saving is unavailable in this browser.';
@@ -544,5 +558,30 @@ let lastDay=ymd(new Date());setInterval(()=>{const d=ymd(new Date());if(d!==last
 </script>
 <script src="sync.js"></script>
 <script src="../fe.js" data-page="TUT"></script>
+<script>
+/* Saved workouts: each add or delete is a row in your sheet (page "Saved workouts \u00b7 TUT") with the Edmonton date and time. */
+(function(){
+var PG='Saved workouts \u00b7 TUT',LK='tut-saved',RK='tut-saved-removed',$=function(i){return document.getElementById(i)};
+var esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var get=function(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}},put=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+var stamp=function(){var d=new Date(Date.now()-6*36e5).toISOString();return{d:d.slice(0,10),t:d.slice(11,16)}};
+var SH=[];
+function cur(){var L=get(LK),R=get(RK);SH.forEach(function(r){if(r.mode==='SavedRemoved'&&r.details)R.push(r.details);else if(r.mode==='Saved'&&!L.some(function(x){return x.id===r.id}))L.push({id:r.id,n:r.result,u:r.details,t:r.notes,d:r.date,tm:r.start})});
+ return L.filter(function(x){return R.indexOf(x.id)<0}).sort(function(a,b){return a.id<b.id?1:-1})}
+function render(){var L=cur();$('svClr').hidden=L.length<2;
+ $('svList').innerHTML=L.length?L.map(function(x){var u=/^https:\/\//i.test(x.u||'')?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener noreferrer">Open post</a>':'';
+  return '<li style="border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0"><b>'+esc(x.n)+'</b>'+(u?' \u00b7 '+u:'')+(x.t?'<small style="display:block;color:var(--mute);white-space:pre-wrap">'+esc(x.t)+'</small>':'')+'<small style="display:block;color:var(--mute)">Saved '+esc(x.d)+(x.tm?' '+esc(x.tm):'')+'</small></div><button type="button" data-sv="'+esc(x.id)+'" style="min-height:36px;padding:0 10px;background:transparent;color:var(--mute);border:1px solid var(--line);font-weight:500">Delete</button></li>'}).join(''):'<li style="color:var(--mute)">No saved workouts yet.</li>'}
+function remove(ids){var R=get(RK),n=stamp();ids.forEach(function(id){if(R.indexOf(id)<0)R.push(id)});put(RK,R);put(LK,get(LK).filter(function(x){return ids.indexOf(x.id)<0}));
+ ids.forEach(function(id){window.toSheet&&toSheet({date:n.d,page:PG,start:n.t,end:'',min:'',mode:'SavedRemoved',timerSet:'',result:'',details:id,notes:'',id:'rm-'+id})});render()}
+$('svAdd').onclick=function(){var nm=$('svName').value.trim();if(!nm){$('svName').focus();return}var n=stamp(),id='tutsave-'+Date.now(),u=$('svLink').value.trim(),t=$('svNote').value.trim();
+ var L=get(LK);L.push({id:id,n:nm,u:u,t:t,d:n.d,tm:n.t});put(LK,L);$('svName').value=$('svLink').value=$('svNote').value='';render();
+ window.toSheet&&toSheet({date:n.d,page:PG,start:n.t,end:'',min:'',mode:'Saved',timerSet:'',result:nm,details:u,notes:t,id:id})};
+$('svList').onclick=function(e){var b=e.target.closest('[data-sv]');if(b&&confirm('Delete this saved workout?'))remove([b.dataset.sv])};
+$('svClr').onclick=function(){var L=cur();if(L.length&&confirm('Clear all '+L.length+' saved workouts?'))remove(L.map(function(x){return x.id}))};
+render();
+addEventListener('load',function(){window.sheetLog&&sheetLog(PG,function(r){SH=r||[];render()})});
+})();
+</script>
+
 </body>
 </html>

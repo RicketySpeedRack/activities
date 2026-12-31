@@ -128,7 +128,7 @@ function home(){show('home');
  document.querySelectorAll('#tchips .chip').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.t===S.timer)));
  $('#steps').innerHTML=STEPS.map((st,i)=>{const r=range(st),L=learnedIn(st);return`<li><button data-i="${i}"><span>${label(st)}</span><span class="bar" title=""><i style="width:${L/r.length*100}%"></i></span></button></li>`}).join('');
  const td=S.log.filter(x=>x.date===ed(Date.now()).d);$('#sumL').innerHTML=td.length?`آج <span class="num">${ud(td.reduce((a,x)=>a+x.min,0))}</span> منٹ`:'';}
-$('#tchips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.timer=+b.dataset.t;save();home()};
+$('#tchips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.timer=+b.dataset.t;save();home();if(S.timer)start(0)};
 $('#steps').onclick=e=>{const b=e.target.closest('[data-i]');if(b)start(+b.dataset.i)};
 $('#startB').onclick=()=>start(0);$('#quizB').onclick=()=>start(0,true);
 

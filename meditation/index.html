@@ -110,7 +110,7 @@ function tick(){const r=S.run,e=elapsed();
  else $('#clock').textContent=r?fmt(e):(S.timer?fmt(S.timer*60):'0:00');
  stage()}
 let tk=null;
-function draw(){chips($('#modes'),MODES,S.mode,v=>S.mode=v);chips($('#tchips'),TIMES,S.timer,v=>S.timer=+v);
+function draw(){chips($('#modes'),MODES,S.mode,v=>S.mode=v);chips($('#tchips'),TIMES,S.timer,v=>{S.timer=+v;if(S.timer)setTimeout(()=>$('#bStart').click(),0)});
  const r=S.run;$('#bStart').disabled=!!r;$('#bPause').disabled=!r;$('#bStop').disabled=!r;$('#bPause').textContent=r&&r.paused?'Resume':'Pause';
  document.querySelectorAll('.chip').forEach(b=>b.disabled=!!r);
  $('#stage').dataset.m='';tick();logV()}
