@@ -188,10 +188,10 @@ function tick(){var R=S.run,now=Date.now();
  if(R.min){$('#clock').textContent=fmt(R.at+R.min*60000-now);$('#state').textContent=R.min+' min timer running. Tap Stop if you finish early.'}
  else{$('#clock').textContent=fmt(now-R.at);$('#state').textContent='Running. Tap Stop when you\u2019re done.'}}
 function beep(){try{navigator.vibrate&&navigator.vibrate([300,150,300]);var c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.7)}catch(e){}}
-$('#go').onclick=function(){if(S.run||!cur)return;var now=Date.now();S.run={key:cur,at:now,min:S.pick.min,pickAt:S.pick.min?S.pick.at:0};save();sheetV();clearInterval(tk);tk=setInterval(tick,250);runBanner()};
+$('#go').onclick=function(){if(S.run||!cur)return;var now=Date.now();S.run={key:cur,at:now,min:S.pick.min,pickAt:S.pick.min?S.pick.at:0};save();sheetV();clearInterval(tk);tk=setInterval(tick,250);renderAll()};
 $('#stopB').onclick=function(){if(S.run)finish(Date.now(),false)};
 function finish(end,timeUp){var R=S.run;if(!R)return;S.run=null;clearInterval(tk);S.fin={key:R.key,at:R.at,end:end,min:R.min,pickAt:R.pickAt,v:null,kn:0,note:($('#note').value||'').trim()};$('#note').value='';save();
- if(timeUp)beep();if(cur!==R.key)openSheet(R.key);else sheetV();runBanner();if(timeUp)$('#afterBody').insertAdjacentHTML('afterbegin','<p><b>Time\u2019s up.</b></p>')}
+ if(timeUp)beep();renderAll();if(cur!==R.key)openSheet(R.key);else sheetV();if(timeUp)$('#afterBody').insertAdjacentHTML('afterbegin','<p><b>Time\u2019s up.</b></p>')}
 $('#afterBody').addEventListener('input',function(e){if(e.target.id==='sl'){S.fin.v=+e.target.value;$('#slv').textContent=S.fin.v+'%';save()}});
 $('#afterBody').addEventListener('click',function(e){var b=e.target.closest('[data-kn]');if(b){S.fin.kn=+b.dataset.kn;save();sheetV()}});
 $('#saveB').onclick=function(){var F=S.fin;if(!F)return;var I=info(F.key),a=ed(F.at),b=ed(F.end),was=Math.round(pct(F.key)),res;
