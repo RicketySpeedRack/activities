@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Declutter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#2f6f5e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Declutter">
+<meta name="claude:search" content="Declutter app: physical piles for the apartment (clothes, toiletries, paperwork, kitchen) and digital cleanups (Google Photos, Google Keep, Instagram saves, bookmarks, Gmail). Timers, Start/Stop, progress slider, shrinking piles.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="top"><h1>Declutter</h1><div id="feSlot"></div></div>
+ <div class="seg" role="tablist" aria-label="Physical or digital">
+  <button role="tab" id="tabP" data-side="physical" aria-selected="true">Physical</button>
+  <button role="tab" id="tabD" data-side="digital" aria-selected="false">Digital</button>
+ </div>
+</header>
+<main>
+ <div id="fePanel"></div>
+
+ <!-- PHYSICAL -->
+ <section id="physical">
+  <div class="car" id="car" aria-label="Pile views. Swipe to turn."></div>
+  <div class="dots" id="dots"></div>
+  <div class="soon" id="softP"></div>
+ </section>
+
+ <!-- DIGITAL -->
+ <section id="digital" hidden>
+  <div id="dHome">
+   <div class="field big" id="cloud" aria-label="Tap an icon to open that cleanup"></div>
+   <div class="row" id="dBtns"></div>
+   <div class="soon" id="softD"></div>
+  </div>
+  <div id="dClean" hidden>
+   <button class="back" id="dBack">&larr; All cleanups</button>
+   <h2 id="dTitle"></h2>
+   <div class="field" id="dField"></div>
+   <div id="dIntro"></div>
+   <div id="dPiles"></div>
+  </div>
+ </section>
+
+ <!-- overall bar -->
+ <div class="overall"><div class="olbl"><span id="oName">Overall</span><b id="oPct">0%</b></div><div class="obar"><i id="oFill"></i></div></div>
+
+ <h2 class="logh">Log</h2>
+ <div id="logT"></div>
+ <p class="lbl" id="syncL"></p>
+</main>
+</div>
+
+<!-- session sheet -->
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sName">
+ <button class="x" id="sClose" aria-label="Close">&times;</button>
+ <p class="lbl" id="sWhere"></p>
+ <h2 id="sName"></h2>
+ <div id="sExtra"></div>
+ <div id="sSize"></div>
+ <p class="lbl" id="sProg"></p>
+ <div id="sRun">
+  <div class="chips" id="chips"></div>
+  <div class="clock" id="clock">0:00</div>
+  <p class="state" id="state" aria-live="polite"></p>
+  <div class="ctl"><button class="go" id="go">Start</button><button class="stop" id="stopB" disabled>Stop</button></div>
+  <textarea id="note" placeholder="Note for this session (optional)"></textarea>
+ </div>
+ <div id="sAfter" hidden>
+  <div id="afterBody"></div>
+  <button class="go wide" id="saveB">Save</button>
+ </div>
+ <div id="sDone"></div>
+</div>
+
+<script src="../sync.js"></script>
+<script src="app.js"></script>
+<script src="../fe.js" data-page="Declutter"></script>
+</body>
+</html>
