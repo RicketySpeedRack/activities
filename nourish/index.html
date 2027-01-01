@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nourish to sheet</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icon-192.png">
+<meta name="theme-color" content="#3B1F3F">
+<style>
+:root{color-scheme:light;--bg:#F8F4EC;--ink:#4A3426;--mute:#76665A;--line:#E6DCCB;--rock:#3B1F3F;--gold:#B8924A;--cran:#7A2335;--ever:#2E5238}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Source Sans 3',Arial,sans-serif}
+header{background:var(--rock);color:var(--bg);padding:22px 16px}
+h1{font:400 30px/1.1 Georgia,serif;margin:0 auto;max-width:640px}
+main{max-width:640px;margin:0 auto;padding:22px 16px}
+#msg{font-size:20px;margin:0 0 14px}
+#msg.ok{color:var(--ever)}#msg.bad{color:var(--cran)}
+.meta{color:var(--mute);font-size:15px}
+form{display:flex;gap:8px;margin:12px 0}
+input{flex:1;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;min-height:46px;padding:6px 12px;background:#fff;color:inherit}
+button{font:inherit;font-weight:600;min-height:46px;border:0;border-radius:12px;padding:0 18px;background:var(--rock);color:var(--bg);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><h1>Nourish to your sheet</h1></header>
+<main>
+<p id="msg" role="status">Sending to your Activities sheet…</p>
+<p id="what" class="meta"></p>
+<form id="keyBox" hidden><input id="keyIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sheet key" placeholder="Sheet key"><button>Save and send</button></form>
+<p class="meta">This page takes what Nourish sends and saves it to your Activities sheet: food on the Food log · Nourish tab, fasting, cooking and Future Edits actions on Nourish actions, and notes on Nourish Future Edits. It uses the same sheet key as your Activities pages.</p>
+</main>
+<script>
+{
+/* Nourish (a Claude page) can't reach Google by itself, so its Send to sheet opens this page
+   with the day's rows after the #. This page checks the key with the Activities logging script,
+   then hands the rows to its Nourish handler, the same way the other Activities pages save. */
+const URL = 'https://script.google.com/macros/s/AKfycbyOiSmNWEWeTRbWjQX-vpg8VsJQJMJjZNky0yAMqqS3tD_qgG9Aa7dwmKgdZlwCaLmCxg/exec';
+const $ = id => document.getElementById(id);
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+const say = (t, cls) => { $('msg').textContent = t; $('msg').className = cls || ''; };
+let d = null;
+try { const m = location.hash.match(/#d=(.*)$/); if (m) d = JSON.parse(decodeURIComponent(m[1])); } catch (e) { d = null; }
+const sum = () => {
+  const p = [];
+  if (Array.isArray(d.rows)) p.push(d.rows.length + (d.rows.length === 1 ? ' food entry' : ' food entries') + ' for ' + d.date);
+  if (Array.isArray(d.acts) && d.acts.length) p.push(d.acts.length + (d.acts.length === 1 ? ' action' : ' actions'));
+  if (Array.isArray(d.notes)) p.push(d.notes.length + (d.notes.length === 1 ? ' Future Edits note' : ' Future Edits notes'));
+  return p.join(', ') || 'nothing new';
+};
+const check = key => fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: key, read: 'Nourish check' }) })
+  .then(r => r.json()).then(j => !!(j && j.ok));
+const askKey = bad => { say(bad ? 'That key was not accepted. Type your sheet key.' : 'Type your sheet key once. It is the same key your Activities pages use.', bad ? 'bad' : ''); $('keyBox').hidden = false; $('keyIn').focus(); };
+async function go(key) {
+  $('keyBox').hidden = true; say('Sending to your Activities sheet…');
+  try {
+    if (!(await check(key))) return askKey(true);
+    ls('sheet-key', key);
+    const body = Object.assign({}, d, { k: key });
+    await fetch(URL + '?d=' + encodeURIComponent(JSON.stringify(body)), { mode: 'no-cors', credentials: 'omit' });
+    say('Sent: ' + sum() + '.', 'ok');
+    $('what').textContent = 'You can close this tab and go back to Nourish. Sending the same day again replaces it, so nothing doubles up.';
+  } catch (e) { say('Could not reach your sheet. Check your connection, then reload this page to try again.', 'bad'); }
+}
+$('keyBox').onsubmit = e => { e.preventDefault(); const v = $('keyIn').value.trim(); if (v) go(v); };
+if (!d) say('Open this from Send to sheet in Nourish.');
+else {
+  $('what').textContent = 'From Nourish: ' + sum() + '.';
+  const saved = ls('sheet-key'), fromNourish = d.k;
+  delete d.k;
+  (async () => {
+    for (const k of [saved, fromNourish]) if (k) { try { if (await check(k)) return go(k); } catch (e) { return say('Could not reach your sheet. Check your connection, then reload this page to try again.', 'bad'); } }
+    askKey(!!(saved || fromNourish));
+  })();
+}
+}
+</script>
+</body>
+</html>
