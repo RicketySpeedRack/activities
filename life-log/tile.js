@@ -7,9 +7,9 @@ var S={pick:0,run:null,log:[]};try{var v=JSON.parse(localStorage.getItem(K));if(
 var save=function(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 var SH=[],tk=null;
 (function(){var c=$('.ctl');if(c&&!$('#doneB')){var b=document.createElement('button');b.id='doneB';b.className='done';b.textContent='Done \u2713';b.title='Already did it: log it now, no timer';c.appendChild(b)}})();
-document.title=T.name;$('#note').placeholder='Notes (optional, saved with Stop or Done)';$('#title').textContent=T.emoji+' '+T.name;$('#sub').textContent=T.sub||'Pick a timer or Start/Stop, then go.';
+document.title=T.name;$('#note').placeholder='Notes (optional, saved with Stop or Done)';$('#title').textContent=T.emoji+' '+T.name;$('#sub').textContent=T.sub||'Tap a timer to start it, or Start/Stop.';
 function chips(){$('#chips').innerHTML=[[0,'Start/Stop']].concat(PRE.map(function(m){return[m,m+' min']})).map(function(a){return'<button class="chip" data-t="'+a[0]+'" aria-pressed="'+(S.pick===a[0])+'"'+(S.run?' disabled':'')+'>'+a[1]+'</button>'}).join('')}
-$('#chips').onclick=function(e){var b=e.target.closest('[data-t]');if(!b||S.run)return;S.pick=+b.dataset.t;save();chips();tick()};
+$('#chips').onclick=function(e){var b=e.target.closest('[data-t]');if(!b||S.run)return;S.pick=+b.dataset.t;save();chips();tick();if(S.pick)$('#go').onclick()};/* a timer chip starts right away; Start/Stop waits for Start */
 function tick(){var R=S.run,now=Date.now();
  if(!R){$('#clock').textContent=S.pick?fmt(S.pick*60000):'0:00';$('#state').textContent='';$('#go').textContent='Start';$('#go').disabled=false;$('#stopB').disabled=true;$('#doneB').disabled=false;return}
  $('#go').disabled=true;$('#stopB').disabled=false;$('#doneB').disabled=true;
@@ -23,10 +23,10 @@ $('#doneB').onclick=function(){if(S.run)return;var now=Date.now(),a=ed(now),note
  S.log.unshift(row);S.log=S.log.slice(0,300);$('#note').value='';save();window.toSheet&&toSheet(row);logV();$('#state').textContent='Checked off at '+a.t+'. Logged.'};
 function finish(end,result){var R=S.run;if(!R)return;S.run=null;clearInterval(tk);
  var a=ed(R.at),b=ed(end),mins=Math.round((end-R.at)/600)/100,note=$('#note').value.trim(),id='lifelog-'+K.slice(8)+'-'+R.at;
- var row={date:a.d,page:'Life Log',start:a.t,end:b.t,min:mins,mode:R.min?'Timer '+R.min+' min':'Start/Stop',timerSet:T.name,result:result,details:T.name,notes:note,id:id};
+ var row={date:a.d,page:'Life Log',start:a.t,end:b.t,min:mins,mode:R.min?'Timer '+R.min+' min':'Start/Stop',timerSet:R.min?R.min+' min':'',result:result,details:T.name+(R.min?' (tapped '+R.min+' min timer at '+a.t+')':''),notes:note,id:id};
  S.log.unshift(row);S.log=S.log.slice(0,300);$('#note').value='';save();window.toSheet&&toSheet(row);chips();tick();logV();
  $('#state').textContent=result==='Completed'?'Time\u2019s up. Logged.':'Logged.'}
-function logV(){var seen={},L=[];S.log.concat(SH.filter(function(r){return (r.details===T.name||r.timerSet===T.name)&&r.mode!=='Idea'&&r.mode!=='Check'})).forEach(function(r){if(!seen[r.id]){seen[r.id]=1;L.push(r)}});
+function logV(){var seen={},L=[];S.log.concat(SH.filter(function(r){return (String(r.details).split(' (')[0]===T.name||r.timerSet===T.name)&&r.mode!=='Idea'&&r.mode!=='Check'})).forEach(function(r){if(!seen[r.id]){seen[r.id]=1;L.push(r)}});
  L.sort(function(x,y){return(x.date+x.start)<(y.date+y.start)?1:-1});
  $('#logT').innerHTML=L.length?'<table><thead><tr><th>Day</th><th>Start</th><th>Mins</th><th>How</th></tr></thead><tbody>'+L.slice(0,30).map(function(r){return'<tr><td>'+r.date+'</td><td>'+r.start+'</td><td>'+(r.min===''?'':Math.round(+r.min))+'</td><td>'+(r.mode==='Done'?'Done \u2713':String(r.mode).replace('Timer ',''))+(r.result&&r.result!=='Done'&&r.result!=='Completed'?', stopped early':'')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="lbl">No sessions yet.</p>'}
 chips();tick();if(S.run){tk=setInterval(tick,250)}logV();
