@@ -36,11 +36,13 @@ function ts(r){return +String(r.id||'').split('-').pop()||0}
 function fmtMin(m){m=Math.round(m);return m>=60?Math.floor(m/60)+' h '+(m%60?m%60+' min':''):m+' min'}
 
 /* ---------- data ---------- */
-var L=jget(LK,[]),SH={gt:[],tut:[],setup:[],life:[]};
-function save(){jset(LK,L.slice(0,800))}
+/* ?demo shows made-up data so you can see every scene. Nothing in demo mode saves to this phone or your sheet. */
+var DEMO=/[?&]demo\b/.test(location.search);
+var L=DEMO?[]:jget(LK,[]),SH={gt:[],tut:[],setup:[],life:[]};
+function save(){if(!DEMO)jset(LK,L.slice(0,800))}
 function merge(a,b){var seen={},o=[];a.concat(b).forEach(function(r){if(!r||!r.id||seen[r.id])return;seen[r.id]=1;o.push(r)});return o}
 function gtRows(){return merge(L,SH.gt)}
-function queued(page){return jget('sheet-queue',[]).filter(function(r){return r.page===page})}
+function queued(page){if(DEMO)return[];return jget('sheet-queue',[]).filter(function(r){return r.page===page})}
 function tutRows(){return merge(queued('TUT'),SH.tut).filter(function(r){return /^\d{4}-\d{2}-\d{2}$/.test(r.date||'')})}
 function minOf(r){var m=parseFloat(r.min);if(m>0)return m;if(r.mode==='Tick box'&&/climb/i.test(r.result||''))return CLIMB_TICK_MIN;return 0}
 function minsUpTo(month,cutD,cutT){return tutRows().reduce(function(s,r){var st=r.start||'00:00';
@@ -60,7 +62,7 @@ function shopDone(d){var rs=gtRows().filter(function(r){return r.mode==='Shop'&&
 
 /* ---------- writing to the sheet ---------- */
 function put(row){row.page=row.page||PG;['start','end','min','timerSet','details','notes'].forEach(function(k){if(row[k]==null)row[k]=''});
- L=L.filter(function(x){return x.id!==row.id});L.unshift(row);save();window.toSheet&&toSheet(row);render()}
+ L=L.filter(function(x){return x.id!==row.id});L.unshift(row);save();if(!DEMO&&window.toSheet)toSheet(row);render()}
 
 /* ---------- drawing ---------- */
 var MOODW={perky:'perky',okay:'okay',droopy:'droopy'};
@@ -142,14 +144,15 @@ function scene(kind,mood,idx){var b,c;
 
 /* ---------- state for today ---------- */
 var now,T,MON,firstMonth,beforeSeason;
-function today(){now=ed(Date.now());T=now.d;MON=T.slice(0,7);firstMonth=MON<=SEASON_START;beforeSeason=MON<SEASON_START}
+function today(){now=ed(Date.now());T=now.d;MON=T.slice(0,7);firstMonth=!DEMO&&MON<=SEASON_START;beforeSeason=!DEMO&&MON<SEASON_START}
 function ghostDate(){var pm=prevMonth(MON);return pm+'-'+p2(Math.min(+T.slice(8),daysIn(pm)))}
 function todayScenes(){var out=[],tut=tutRows().filter(function(r){return r.date===T}).sort(function(a,b){return(a.start||'')<(b.start||'')?-1:1});
  var lifts=tutRows().filter(function(r){return r.date.slice(0,7)===MON&&r.date<T&&SCENE_OF[r.result]==='lift'}).map(function(r){return r.date}).filter(function(d,i,a){return a.indexOf(d)===i}).length;
  tut.forEach(function(r){var k=SCENE_OF[r.result]||'ridge';if(out.every(function(x){return x[0]!==k}))out.push([k,k==='lift'?lifts:0])});
  var w=dow(T);if(w===6)out.push(['forage',shopDone(T)?1:0]);if(w===0)out.push(['camp',0]);
  var cur=moodAt(T),prev=moodAt(weekdaysBack(T,2));if(cur==='perky'&&prev&&prev!=='perky')out.push(['recover',0]);
- if(!out.length)out.push(['rest',0]);return out}
+ if(!out.length)out.push(['rest',0]);
+ if(DEMO)out=[['climb',0],['ridge',0],['lift',0],['lift',1],['lift',2],['lift',3],['lift',4],['forage',0],['forage',1],['camp',0],['recover',0],['rest',0]];return out}
 var NAMES={climb:'Climb',ridge:'Ridge walk',lift:'Clear the path',forage:'Foraging',camp:'Camp',recover:'Recovery',rest:'Resting'};
 
 /* ---------- render ---------- */
@@ -164,7 +167,7 @@ function render(){today();
  $('#gapTxt').textContent=bubble;
  var nx=MILESTONES.filter(function(m){return m[0]>fy})[0];$('#nextTxt').textContent=nx?'Next: '+nx[1]+' in '+fmtMin(nx[0]*TM-you):'Main summit reached this month';
  var leg=LEGS.filter(function(l){return fy>=l[0]&&fy<l[1]})[0];$('#sub').textContent=(leg?leg[2]:'On the main summit')+' · '+nice(T);
- var bn=$('#banner');bn.hidden=!firstMonth;bn.textContent=beforeSeason?'Your season starts Friday Jan 1. Until then this is a practice walk on this month\u2019s log, with no ghost.':'This is your first month, so there\u2019s no ghost yet. You walk the trail alone. From February, last month\u2019s you walks it too.';
+ var bn=$('#banner');bn.hidden=!firstMonth&&!DEMO;bn.textContent=DEMO?'Demo with made-up workouts and meals. Nothing here saves. Open the page without ?demo for your real trail.':beforeSeason?'Your season starts Friday Jan 1. Until then this is a practice walk on this month\u2019s log, with no ghost.':'This is your first month, so there\u2019s no ghost yet. You walk the trail alone. From February, last month\u2019s you walks it too.';
  /* meals */
  var md=$('#mealDay');if(!md.value||md.value>T)md.value=T;md.max=T;md.min=add(T,-14);$('#mealToday').hidden=md.value===T;var D=md.value;
  if(!wkday(D)){$('#mealNote').textContent='Weekends don\u2019t count toward your mood. Pick a weekday to log its meals.';$('#mealList').innerHTML='';$('.extra').hidden=true}
@@ -211,8 +214,14 @@ $('#sceneTabs').addEventListener('click',function(e){var b=e.target.closest('[da
 document.addEventListener('visibilitychange',function(){if(document.hidden)closeScene();else render()});addEventListener('pagehide',closeScene);
 
 /* ---------- read your sheet ---------- */
+if(DEMO){(function(){today();var K=['Morning','Gym','Walk','Climbing'],pm=prevMonth(MON);
+ [[MON,+T.slice(8),50],[pm,daysIn(pm),45]].forEach(function(a){for(var d=1;d<=a[1];d++){var day=a[0]+'-'+p2(d);if(!wkday(day)&&d%3)continue;
+  SH.tut.push({id:'demo-'+day+'-a',date:day,page:'TUT',start:'06:00',min:a[2]+(d%4)*5,mode:'Start/Stop',result:K[d%4]});
+  if(d%7===4)SH.tut.push({id:'demo-'+day+'-b',date:day,page:'TUT',start:'19:00',min:'',mode:'Tick box',result:'Climbing'})}});
+ for(var i=1;i<10;i++){var day=add(T,-i);if(!wkday(day))continue;MEALS.forEach(function(m,j){L.push({id:'gt-meal-'+day+'-'+j+'-'+(1000+i*10+j),date:day,page:PG,mode:'Meal',result:(i+j)%5?'As planned':'Unplanned',details:m,start:'12:00',notes:'',min:''})})}
+ SH.tut.push({id:'demo-today',date:T,page:'TUT',start:'00:00',min:40,mode:'Start/Stop',result:'Gym'})})()}
 render();setInterval(render,60000);
-addEventListener('load',function(){if(!window.sheetLog)return;
+addEventListener('load',function(){if(!window.sheetLog||DEMO)return;
  sheetLog('TUT',function(r){SH.tut=(r||[]).filter(function(x){return x.page==='TUT'});render()});
  sheetLog(PG,function(r){SH.gt=(r||[]).filter(function(x){return x.page===PG});render()});
  sheetLog(PGS,function(r){SH.setup=(r||[]).filter(function(x){return x.page===PGS});render()});
