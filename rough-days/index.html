@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rough days</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#3B1F3F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rough days">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F8F4EC;--card:#FFFFFF;--ink:#4A3426;--mute:#76665A;--line:#E6DCCB;--rock:#3B1F3F;--band:#3B1F3F;--chalk:#F8F4EC;--gold:#B8924A;--cran:#7A2335;--soft:#E2D2DC}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Source Sans 3',Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif;font-weight:400;color:var(--rock);line-height:1.15;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+button,input,textarea{font:inherit;font-size:16px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--rock);outline-offset:2px}
+header{background:var(--band);color:var(--chalk);padding:22px 0 26px;position:relative}
+header>.frame{position:absolute;inset:8px;border:1px solid var(--gold);pointer-events:none}
+header h1{color:var(--chalk);font-size:32px}
+.tag{color:#D9CCD6;font-size:16px;margin-top:4px}
+#syncL{color:#D9CCD6;font-size:14px;margin:10px 0 0}
+#keyBox input{color:var(--ink)!important;background:var(--chalk)!important}
+#keyBox button{min-height:44px;border-radius:10px;border:0;padding:0 18px;font-weight:600;background:var(--chalk);color:var(--rock)}
+#feSlot{margin-top:12px}
+@media(max-width:600px){header{padding:14px 0 18px}header h1{font-size:28px}}
+main{padding:18px 0 60px}
+.hd{display:flex;flex-direction:column;align-items:flex-end;width:fit-content;max-width:100%}.hd h2{align-self:flex-start}
+.rule{display:flex;align-items:center;margin:6px 0 4px}.rule i{width:6px;height:9px;background:var(--gold);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);margin-right:2px}.rule b{height:1px;width:140px;background:linear-gradient(90deg,transparent,var(--gold))}
+.sess{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.sess h2{font-size:26px}
+.sess .sub{color:var(--mute);font-size:15px;margin:2px 0 8px}
+.lead{font-size:19px;font-weight:600;color:var(--rock);margin:6px 0 6px}
+ul.pts{list-style:none;margin:8px 0 0;padding:0}
+ul.pts li{position:relative;padding:10px 0 10px 22px;border-top:1px solid var(--line)}
+ul.pts li:first-child{border-top:0;padding-top:4px}
+ul.pts li::before{content:"";position:absolute;left:2px;top:19px;width:7px;height:10px;background:var(--gold);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+ul.pts li:first-child::before{top:13px}
+ul.pts small{display:block;color:var(--mute);font-size:15px;line-height:1.4;margin-top:2px}
+.note{background:var(--soft);color:var(--rock);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:16px}
+ol.cues{list-style:none;counter-reset:c;margin:8px 0 0;padding:0}
+ol.cues li{counter-increment:c;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+ol.cues li:first-child{border-top:0;padding-top:4px}
+ol.cues li::before{content:counter(c);display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--band);color:var(--chalk);font:600 18px 'Source Sans 3',Arial,sans-serif}
+ol.cues b{display:block;font-size:19px;font-weight:600;color:var(--rock);line-height:1.3;margin-top:7px}
+ol.cues small{display:block;color:var(--mute);font-size:15px;line-height:1.4;margin-top:2px}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.jump a{color:var(--chalk);border:1px solid #ffffff40;border-radius:999px;padding:6px 14px;font-size:15px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <i class="frame"></i>
+  <div class="wrap">
+    <h1>Rough days</h1>
+    <div class="tag">For when you&#8217;re not feeling your best. Read it as often as you like.</div>
+    <nav class="jump" aria-label="Sections"><a href="#floor">The floor</a><a href="#off">Off day</a><a href="#rest">Deep rest</a><a href="#eat">Eating slowly</a></nav>
+    <p id="syncL"></p>
+    <div id="feSlot"></div>
+  </div>
+</header>
+<main class="wrap">
+
+  <section class="sess" id="floor">
+    <div class="hd"><h2>The floor</h2><div class="rule"><i></i><b></b></div></div>
+    <p class="lead">Rehab and your planned breakfast. That&#8217;s the whole minimum.</p>
+    <ul class="pts">
+      <li>A floor day counts as an on day.</li>
+      <li>Breakfast matters most.<small>It&#8217;s your iron-heaviest meal, at the time of day when hepcidin is lowest.</small></li>
+    </ul>
+  </section>
+
+  <section class="sess" id="stretch">
+    <div class="hd"><h2>A rough stretch</h2><div class="rule"><i></i><b></b></div></div>
+    <ul class="pts">
+      <li>Ideally, it&#8217;s one floor day, and then you&#8217;re back on track.</li>
+      <li>Up to 3 floor days in a row is still okay.</li>
+      <li>If it goes past 3, that&#8217;s a sign to look into what&#8217;s going on and fix it, not to power through.</li>
+    </ul>
+  </section>
+
+  <section class="sess" id="off">
+    <div class="hd"><h2>Off day</h2><div class="rule"><i></i><b></b></div></div>
+    <div class="sub">One a week. It floats, so it can be any day.</div>
+    <ul class="pts">
+      <li>There&#8217;s no plan.</li>
+      <li>You still eat in a healthy and reasonable way.</li>
+      <li>No weighing every ingredient, no logging every single thing.</li>
+      <li>Move if you feel like it.<small>Maybe climbing, maybe a walk, maybe some yoga.</small></li>
+      <li>After an off day, at least 6 days of being on again.</li>
+    </ul>
+  </section>
+
+  <section class="sess" id="rest">
+    <div class="hd"><h2>Deep rest day</h2><div class="rule"><i></i><b></b></div></div>
+    <div class="sub">A reset, mental and physical, and a rest from people too.</div>
+    <ul class="pts">
+      <li>At most once a month.</li>
+      <li>Line it up with your period.</li>
+    </ul>
+  </section>
+
+  <section class="sess" id="eat">
+    <div class="hd"><h2>Eating slowly</h2><div class="rule"><i></i><b></b></div></div>
+    <div class="sub">Little cues to read again and again, until they settle in.</div>
+    <ol class="cues">
+      <li><div><b>Just eat.</b><small>No screens, and nothing else going on. Only the meal.</small></div></li>
+      <li><div><b>Chew really slowly.</b><small>Aim for about 40 chews before you swallow.</small></div></li>
+      <li><div><b>Set your utensils down.</b><small>All the way down, after every bite.</small></div></li>
+      <li><div><b>Let this bite finish first.</b><small>Don&#8217;t start making the next bite while you&#8217;re still chewing.</small></div></li>
+      <li><div><b>Swallow, then pause for a beat.</b><small>Then make the next bite.</small></div></li>
+    </ol>
+  </section>
+
+</main>
+<script>
+/* Each visit is a row in the Activity log sheet: Edmonton date, start and end time, and how long the page was open.
+   The open visit is kept on the phone, so if the page is closed without warning it is still logged next time. */
+(function(){
+var VK='rough-visit';
+function ed(ms){var s=new Date(ms-6*36e5).toISOString();return{d:s.slice(0,10),t:s.slice(11,16)}}
+function get(){try{return JSON.parse(localStorage.getItem(VK))}catch(e){return null}}
+function set(v){try{v?localStorage.setItem(VK,JSON.stringify(v)):localStorage.removeItem(VK)}catch(e){}}
+function close(v,endMs){if(!v||!window.toSheet)return;var a=ed(v.s),sec=endMs?Math.round((endMs-v.s)/1000):null;
+ if(sec!==null&&sec<3)return;
+ toSheet({date:a.d,page:'Rough days',start:a.t,end:endMs?ed(endMs).t:'',min:sec===null?'':Math.round(sec/60),mode:'Read',timerSet:'',
+  result:sec===null?'Opened (time unknown)':'Read',details:sec===null?'Page closed before the visit ended':'Open '+Math.floor(sec/60)+' min '+(sec%60)+' s',notes:'',id:'rough-'+v.s})}
+function open(){var old=get();if(old)close(old,null);set({s:Date.now()})}
+function leave(){var v=get();if(v){set(null);close(v,Date.now())}}
+document.addEventListener('visibilitychange',function(){if(document.hidden)leave();else if(!get())open()});
+addEventListener('pagehide',leave);
+addEventListener('load',open);
+})();
+</script>
+<script src="sync.js"></script>
+<script src="../fe.js" data-page="Rough days"></script>
+</body>
+</html>
