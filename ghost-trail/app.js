@@ -73,7 +73,7 @@ function avatar(x,y,s,mood,pose){mood=MOODW[mood]||'okay';
   pose==='climb'?'<path d="M-1 -16 L-6 -9 L-3 -2 M1 -16 L5 -8 L7 -3" stroke="'+pants+'" '+ln+'/>':
   pose==='lift'?'<path d="M-1 -16 L-5 -8 L-5 0 M1 -16 L5 -8 L6 0" stroke="'+pants+'" '+ln+'/>':
   '<path d="M-1 -16 L-4 0 M1 -16 L4 0" stroke="'+pants+'" '+ln+'/>';
- var arms=pose==='climb'?'<path d="M-1 -27 L-5 -39 M1 -27 L6 -37" stroke="'+skin+'" '+ln+' stroke-width="2.6"/>':
+ var arms=pose==='climb'?'':
   pose==='lift'?'<path d="M-1 -26 L7 -31 L10 -36 M1 -26 L9 -29 L12 -34" stroke="'+skin+'" '+ln+' stroke-width="2.6"/>':
   pose==='eat'?'<path d="M1 -26 L6 -21 L9 -23" stroke="'+skin+'" '+ln+' stroke-width="2.6"/><ellipse cx="10" cy="-21" rx="5" ry="2.2" fill="#d9a06a"/><path d="M4 -24 L11 -21.5" stroke="#d9a06a" stroke-width="3" stroke-linecap="round" fill="#f4e3c2"/><line class="spoon" x1="6" y1="-22" x2="3.5" y2="-30" stroke="#888" stroke-width="1.2" stroke-linecap="round"/>':
   mood==='perky'?'<path d="M-1 -27 L-6 -20 M1 -27 L7 -21" stroke="'+skin+'" '+ln+' stroke-width="2.6"/>':
@@ -82,7 +82,7 @@ function avatar(x,y,s,mood,pose){mood=MOODW[mood]||'okay';
  var eyes=mood==='droopy'?'<path d="M1 '+(hy-.2)+' h1.6 M3.4 '+(hy-.2)+' h1.6" stroke="#222" stroke-width=".7"/>':'<circle cx="1.8" cy="'+(hy-.6)+'" r=".75" fill="#222"/><circle cx="4.2" cy="'+(hy-.6)+'" r=".75" fill="#222"/>';
  var mouth={perky:'M1.2 '+(hy+2)+' q1.8 1.8 3.6 0',okay:'M1.5 '+(hy+2.3)+' h2.8',droopy:'M1.3 '+(hy+2.9)+' q1.6 -1.5 3.2 0'}[mood];
  var body='<rect x="-8.5" y="-29" width="5" height="11" rx="1.8" fill="#c2552d"/><path d="M-4.5 -16 L-4 -28 Q0 -30.5 4 -28 L4.5 -16 Z" fill="'+top+'"/>'+arms+
-  '<circle cx="0" cy="'+hy+'" r="5.2" fill="'+skin+'"/><path d="M-5.2 '+hy+' Q-5 '+(hy-6.5)+' 1 '+(hy-5.6)+' Q4.6 '+(hy-5)+' 5 '+(hy-2.2)+' Q1 '+(hy-3.4)+' -1.4 '+(hy-1.8)+' L-2.4 '+(hy+3)+' Q-5 '+(hy+2)+' -5.2 '+hy+' Z" fill="'+hair+'"/><circle cx="-5.2" cy="'+(hy-3.6)+'" r="2.4" fill="'+hair+'"/>'+eyes+'<path d="'+mouth+'" stroke="#5a2a1a" stroke-width=".8" fill="none" stroke-linecap="round"/>';
+  '<circle cx="0" cy="'+hy+'" r="5.2" fill="'+skin+'"/><path d="M-5.2 '+hy+' Q-5 '+(hy-6.5)+' 1 '+(hy-5.6)+' Q4.6 '+(hy-5)+' 5 '+(hy-2.2)+' Q1 '+(hy-3.4)+' -1.4 '+(hy-1.8)+' L-2.4 '+(hy+3)+' Q-5 '+(hy+2)+' -5.2 '+hy+' Z" fill="'+hair+'"/><circle cx="-5.2" cy="'+(hy-3.6)+'" r="2.4" fill="'+hair+'"/>'+eyes+'<path d="'+mouth+'" stroke="#5a2a1a" stroke-width=".8" fill="none" stroke-linecap="round"/>'+(pose==='climb'?'<path d="M-2 -27 L-9 -36 L-8 -43 M2 -27 L9 -34 L9 -41" stroke="'+skin+'" '+ln+' stroke-width="2.6"/>':'');
  var cls=pose==='walk'?' class="walk'+(mood==='droopy'?' slow':'')+'"':'';
  return '<g transform="translate('+x+' '+y+') scale('+s+')"><g'+cls+'>'+legs+'<g transform="translate(0 '+dy+') rotate('+lean+' 0 -16)">'+body+'</g></g></g>'}
 function ghost(x,y,s,mood){mood=MOODW[mood]||'okay';var sy=mood==='droopy'?.9:1,ey=mood==='droopy'?-25:-28;
@@ -121,7 +121,7 @@ function scene(kind,mood,idx){var b,c;
  else if(kind==='ridge'){b=sky(360,240,'sc')+cloud(60,40,1)+cloud(260,30,.9)+'<path d="M0 240 L0 160 L70 140 L140 150 L210 120 L280 132 L360 104 L360 240 Z" fill="#8a8f9c"/><path d="M0 160 L70 140 L140 150 L210 120 L280 132 L360 104" stroke="#f3ead7" stroke-width="2.5" stroke-dasharray="6 4" fill="none"/>'+avatar(170,132,1.5,mood,'walk')+pine(30,200,1.2)+pine(330,170,1);
   c='You walked the ridge today.'}
  else if(kind==='lift'){var o=OBSTACLES[idx%OBSTACLES.length],t=o[0];b=groundScene('sc')+'<path d="M0 206 Q180 196 360 206" stroke="#c8b48a" stroke-width="14" fill="none"/>';
-  if(t==='rockfall')b+='<g fill="#8d8a86" stroke="#6c6965"><circle cx="230" cy="200" r="14"/><circle cx="256" cy="204" r="10"/><circle cx="244" cy="186" r="9"/><circle cx="272" cy="198" r="7"/></g><circle cx="168" cy="150" r="9" fill="#8d8a86" stroke="#6c6965"/>'+avatar(158,208,1.5,mood,'lift');
+  if(t==='rockfall')b+='<g fill="#8d8a86" stroke="#6c6965"><circle cx="230" cy="200" r="14"/><circle cx="256" cy="204" r="10"/><circle cx="244" cy="186" r="9"/><circle cx="272" cy="198" r="7"/></g><circle cx="175" cy="140" r="9" fill="#8d8a86" stroke="#6c6965"/>'+avatar(158,208,1.5,mood,'lift');
   else if(t==='tree')b+='<g><rect x="168" y="190" width="140" height="16" rx="8" fill="#7a5433" transform="rotate(-8 168 198)"/><path d="M280 180 l18 -14 M250 184 l10 -16 M300 178 l16 4" stroke="#7a5433" stroke-width="4" stroke-linecap="round"/><circle cx="300" cy="166" r="10" fill="#3f7d57"/></g>'+avatar(160,210,1.5,mood,'lift');
   else if(t==='hut')b+='<g transform="rotate(-14 250 206)"><rect x="216" y="150" width="70" height="56" fill="#a0744a" stroke="#6b4a2b"/><path d="M208 152 L251 118 L294 152 Z" fill="#8a3b2a"/><rect x="242" y="176" width="16" height="30" fill="#5a3b22"/></g><path d="M186 208 L212 168" stroke="#7a5433" stroke-width="5" stroke-linecap="round"/>'+avatar(176,210,1.5,mood,'lift');
   else if(t==='elves')b+=[240,276].map(function(x,i){return '<g transform="translate('+x+' 208)"><path d="M-6 0 L-5 -16 L5 -16 L6 0 Z" fill="#3f7d57"/><circle cx="0" cy="-20" r="4.5" fill="#e6b48e"/><path d="M-5 -22 L0 -36 L5 -22 Z" fill="#b3203f"/><circle cx="'+(i?9:-9)+'" cy="-10" r="6" fill="#c8b48a"/></g>'}).join('')+'<circle cx="172" cy="158" r="9" fill="#c8b48a"/>'+avatar(160,210,1.5,mood,'lift');
@@ -131,10 +131,10 @@ function scene(kind,mood,idx){var b,c;
   '<g transform="translate(330 214)"><rect x="-2" y="-8" width="4" height="8" fill="#eee"/><path d="M-9 -8 Q0 -18 9 -8 Z" fill="#b3203f"/><circle cx="-3" cy="-11" r="1.2" fill="#fff"/></g>'+
   '<g transform="translate(230 214)">'+(full?'<circle cx="-9" cy="-14" r="6" fill="#e0a526"/><circle cx="1" cy="-17" r="6" fill="#b3203f"/><circle cx="10" cy="-13" r="6" fill="#3f7d57"/><path d="M-4 -22 l-2 -8 M8 -20 l3 -8" stroke="#3f7d57" stroke-width="2.5"/>':'')+'<path d="M-18 -12 L18 -12 L13 6 L-13 6 Z" fill="#c8924a" stroke="#8a6a44"/><path d="M-16 -6 h32 M-14 0 h28" stroke="#8a6a44"/><path d="M-14 -12 Q0 -34 14 -12" stroke="#8a6a44" stroke-width="2" fill="none"/></g>'+avatar(188,212,1.5,mood,'walk');
   c=full?'Foraging day: your basket is full from your grocery shop.':'Foraging day: the basket fills when you log your grocery shop.'}
- else if(kind==='camp'){b=groundScene('sc','#f2c99a','#fbeede','#7fae68')+pine(70,214,1.9)+pine(160,210,1.8)+'<path class="swing" d="M78 160 Q115 192 152 158" stroke="#b5841c" stroke-width="5" fill="none"/>'+
+ else if(kind==='camp'){b=groundScene('sc','#f2c99a','#fbeede','#7fae68')+pine(70,214,1.9)+pine(160,210,1.8)+'<path class="swing" d="M72 196 Q115 224 158 194" stroke="#b5841c" stroke-width="5" fill="none"/>'+
   fire(250,214)+'<path d="M236 214 L250 176 L264 214" stroke="#4a3a2a" stroke-width="1.5" fill="none"/><path d="M250 176 L250 184" stroke="#4a3a2a"/><path d="M241 184 h18 l-2 10 h-14 Z" fill="#4a4a4a"/>'+
-  '<g><path d="M284 222 l10 -4 l2 4 Z" fill="#f08a24"/><circle cx="216" cy="222" r="4" fill="#e9d7a8"/><circle cx="224" cy="224" r="3.4" fill="#8a3b5a"/><path d="M296 214 q4 -6 8 0" stroke="#3f7d57" stroke-width="3" fill="none"/></g>'+
-  '<g transform="translate(96 228) skewX(-20)"><rect x="0" y="-8" width="62" height="12" fill="#c9a66b"/><path d="M6 -8 v12 M14 -8 v12 M22 -8 v12 M30 -8 v12 M38 -8 v12 M46 -8 v12 M54 -8 v12" stroke="#a8874f"/></g>'+avatar(116,222,1.4,mood,'sit');
+  '<g><path d="M278 226 l16 -6 l2 6 Z" fill="#f08a24"/><path d="M294 220 l5 -4 M294 220 l6 -1" stroke="#3f7d57" stroke-width="1.5"/><circle cx="222" cy="226" r="6" fill="#e9d7a8" stroke="#c9b380"/><circle cx="234" cy="229" r="5" fill="#8a3b5a"/><path d="M300 214 q5 -8 10 0 q5 -8 10 0" stroke="#3f7d57" stroke-width="3" fill="none"/></g>'+
+  '<g transform="translate(150 234) skewX(-20)"><rect x="0" y="-8" width="62" height="12" fill="#c9a66b"/><path d="M6 -8 v12 M14 -8 v12 M22 -8 v12 M30 -8 v12 M38 -8 v12 M46 -8 v12 M54 -8 v12" stroke="#a8874f"/></g>'+avatar(170,226,1.4,mood,'sit');
   c='Camp in the alpine meadow: hammock, campfire with a pot on, meal prep ingredients and your jute yoga mat.'}
  else if(kind==='recover'){b=groundScene('sc','#f0b98a','#fbe9d8','#6f9a64')+fire(210,214)+'<ellipse cx="150" cy="226" rx="26" ry="6" fill="#8d8a86"/>'+avatar(140,222,1.5,'perky','eat')+pine(40,214,1.3)+pine(320,210,1.1);
   c='Recovery: after some good days you stopped for a proper meal by the fire and straightened up.'}
@@ -193,7 +193,7 @@ function logT(){var rs=gtRows().slice().sort(function(a,b){return ts(b)-ts(a)}).
 /* ---------- taps ---------- */
 function row(o){var n=Date.now(),a=ed(n);o.start=o.start!=null?o.start:a.t;o.id=o.id||('gt-'+o.mode.toLowerCase()+'-'+o.date+'-'+n);return o}
 function feed(){eatingUntil=Date.now()+2600;var t=$('#feed');if(!t){t=document.createElement('div');t.id='feed';t.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:150px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 6px 24px #0003;z-index:20;text-align:center;font-size:13px';document.body.appendChild(t)}
- t.innerHTML=svg(120,80,sky(120,80,'fd','#f0c9a0','#fbeede')+'<path d="M0 80 L0 66 Q60 58 120 66 L120 80 Z" fill="#6f9a64"/>'+avatar(56,76,1.3,moodAt(T)||'okay','eat'),'Your avatar eating')+'<div>Nom nom</div>';t.hidden=false;
+ t.innerHTML=svg(120,80,sky(120,80,'fd','#f0c9a0','#fbeede')+'<path d="M0 80 L0 66 Q60 58 120 66 L120 80 Z" fill="#6f9a64"/>'+avatar(52,78,1.9,moodAt(T)||'okay','eat'),'Your avatar eating')+'<div>Nom nom</div>';t.hidden=false;
  clearTimeout(feed.t);feed.t=setTimeout(function(){t.hidden=true;render()},2600)}
 $('#mealList').addEventListener('click',function(e){var b=e.target.closest('button[data-s]');if(!b)return;var D=$('#mealDay').value,slot=b.dataset.s,v=b.dataset.v,cur=mealState(D,slot);if(cur===v)v='Cleared';
  var n=Date.now(),a=ed(n),back=D<a.d;
