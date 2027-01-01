@@ -103,7 +103,7 @@ main{padding:18px 0 96px}
 .sess>.sub{color:var(--mute);font-size:15px;margin:2px 0 6px}
 .blk h3{font-size:21px;margin:18px 0 4px}
 .blk .bn{color:var(--mute);font-size:14px;margin-bottom:4px}
-.ex{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ex{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .ex.nl{grid-template-columns:minmax(0,1fr)}
 .ex b{font-weight:600}
 .ex .dose{color:var(--rock);font-weight:600;white-space:nowrap}
@@ -112,6 +112,12 @@ main{padding:18px 0 96px}
 .tm{min-height:40px;padding:0 12px;background:var(--band);color:var(--chalk);font-variant-numeric:tabular-nums;font-weight:600}
 .tm.on{background:var(--cran);color:var(--chalk)}
 .ex input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink)}
+.ex textarea.note{display:block;width:100%;min-height:44px;margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink);font:inherit;line-height:1.4;resize:vertical;overflow:hidden}
+.ex .last{margin-top:8px;font-size:14px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
+.ex .si{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ex .si label span{display:block;font-size:13px;color:var(--mute)}
+.hd60{margin:4px 0 2px}
+#flash{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:0;background:var(--cran)}
+#flash.go{animation:fl 1.2s ease-out}@keyframes fl{0%,30%,60%{opacity:.85}15%,45%,100%{opacity:0}}
 details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 details ol{margin:0;padding-left:22px;color:var(--ink)}details li{padding:3px 0}
 .notes h2{font-size:26px}
@@ -184,6 +190,7 @@ details ol{margin:0;padding-left:22px;color:var(--ink)}details li{padding:3px 0}
   </div>
 </main>
 
+<div id="flash" aria-hidden="true"></div>
 <div id="mini" hidden><span id="mk"></span><b id="mt">00:00</b><button id="mPause">Pause</button><button id="mFin">Finish</button></div>
 <script>
 /* Saves TUT on this phone (localStorage) with the same calls the Claude version used. */
@@ -295,7 +302,7 @@ const MORN={
 2:['B · Hips and core',[['Dead bug','3 × 8/side','Low back stays pressed to the floor.'],['Side plank','3 × 30 s/side','',1],['Banded side walk','3 × 10 steps each way','Band above the knees, slight squat, lead with the heel.'],['Single-leg elevated glute bridge hold','3 × 15 s/side','Working foot on a yoga block, other leg lifted. Hold at the top, hips level.'],['Hamstring bridge hold','3 × 20 s','Heels on a yoga block, press heels down.',1]]],
 3:['C · Shoulder and upper back',[['Foam roller thoracic extension','1 × 12','Roller just below the shoulder blades, hips stay on the floor. Small sit-ups, extending back over the roller.',1],['Arm bar','2 × 6/side','On your back, same-side knee bent, arm straight up. Inhale and rotate the palm in while reaching to the ceiling.'],['Banded external rotation','3 × 15/side, last set + 15 s hold','Door anchor, towel tucked under the elbow. Last set: hold halfway out for 15 s.'],['Banded face pull','3 × 15, last set + 15 s hold','Last set: hold the pulled-back position for 15 s.'],['Lying Y raise','2 × 10','Forehead on a yoga block, thumbs up.']]],
 4:['D · Climbing prep (keep it light)',[['Wrist circles + prayer stretches','1 min','',1],['Finger extensions against a band','2 × 20','Light band looped around your fingertips.'],['Banded external rotation','2 × 15/side',''],['Scap push-up on knees','2 × 10',''],['90/90 hold + hip flexor stretch','60 s/side','',1]]],
-5:['E · Recovery mobility',[['Foam roll quads, calves, upper back, lats','5 min','Not directly on the low back.',1],['Toe-elevated straight-leg stretch, contract-relax','3 rounds/side','Toes on a yoga block, knee straight; hinge forward from the hips. Stretch 10 s, then press the heel down as if bending the knee for 10 s at gentle effort, relax and ease deeper. End with 10 s relaxed.',0,[3,10,10,'Stretch','Push',10,'Relax']],["Child's pose + thread-the-needle",'60 s + 30 s/side','',1],['Half-kneeling hip flexor stretch','45 s/side','',1],['Lying twist','45 s/side','',1]]]
+5:['E · Recovery mobility',[['Foam roll quads, calves, upper back, lats','5 min','Not directly on the low back.',1],['Toe-elevated straight-leg stretch, contract-relax','3 rounds/side','Toes on a yoga block, knee straight; hinge forward from the hips. Stretch 10 s, then contract your hamstrings and calves for 10 s at gentle effort, without moving. Relax and ease deeper. End with 10 s relaxed.',0,[3,10,10,'Stretch','Contract',10,'Relax']],["Child's pose",'1 min','',1],['Thread-the-needle','30 s/side','',1],['Half-kneeling hip flexor stretch','45 s/side','',1],['Lying twist','45 s/side','',1]]]
 };
 const tread=w=>w>=2&&!easyWk(w)?'Intervals: 4 min at 12–15% then 2 min at 5%, × 4. Pack '+(w>=4?'8–10 kg':w===3?'5–8 kg':'5 kg')+'. No handrails.':'Steady walk at 8–10% incline, brisk but able to talk. No handrails.';
 const GYM={
@@ -309,7 +316,7 @@ const GYM={
  ['Warm-up · 5 min','',1,[['March on the spot or easy walk','3 min'],['Cat-cow','8 reps'],['Glute bridge','12 reps']]],
  ['Release · 2 min','',1,[['Ball release, hamstring insertion','1 min/side','Sit with a tennis or lacrosse ball under the sore spot until it eases.']]],
  ['Main · 23 min','Straight sets, 45 s rest between sets.',0,[['Around-the-world clock slider','2 × 6/side','Towel or paper plate under the sliding foot on a hard floor. Weight on the standing leg; slide forward, then make a big circle around behind it.'],['Glute bridge march','3 × 12','Alternate legs. Lower the hips to reset between marches if needed.'],['Eccentric glute bridge slide-out','2 × 5','Hips up, slide the heels out over a 5 s count as far as tolerated, drop the hips, return to start.',1],['Short-lever Copenhagen','3 × 15 s/side','Elbow on the floor, top knee on a couch or chair seat. Lift the hips and hold.',1],['The Diver','3 × 6/side','Stand on one leg, knee slightly bent; bend the other knee to 90°. Reach your arms forward while extending the bent leg back, keeping both knee angles and the pelvis level. Very slow.',1],['Robot arms','3 × 8/side','Band on the door anchor, split stance. Row and rotate with one arm while reaching forward with the other; reverse.']]],
- ['Stretch · 4 min','',1,[['Toe-elevated straight-leg stretch, contract-relax','3 rounds/side','Toes on a yoga block, knee straight; hinge forward from the hips. Stretch 10 s, then press the heel down as if bending the knee for 10 s at gentle effort, relax and ease deeper. End with 10 s relaxed.',0,[3,10,10,'Stretch','Push',10,'Relax']]]],
+ ['Stretch · 4 min','',1,[['Toe-elevated straight-leg stretch, contract-relax','3 rounds/side','Toes on a yoga block, knee straight; hinge forward from the hips. Stretch 10 s, then contract your hamstrings and calves for 10 s at gentle effort, without moving. Relax and ease deeper. End with 10 s relaxed.',0,[3,10,10,'Stretch','Contract',10,'Relax']]]],
  ['Pilates · 25 min','After the physio. Pick one video on YouTube; switch if you don’t like it.',1,[['Option 1 · Move With Nicole','25 min','Search YouTube for: Move With Nicole 25 minute full body Pilates for beginners'],['Option 2 · Flow With Mira','25 min','Search YouTube for: Flow With Mira morning Pilates flow for beginners'],['Option 3 · Go Chlo Pilates','28 min','Search YouTube for: Go Chlo Pilates for complete beginners']]]]],
 3:['Gym B · Legs, knees, shoulder-friendly push','Day before climbing: little grip work. Depth is set by the bench, not by pushing it. About 75 min. Low-energy day: warm-up, first main pair and cool-down only.',w=>[
  ['Warm-up · 10 min','',1,[['Treadmill walk at 5–8% incline','5 min'],['Ankle rocks, foot on step','10/side'],['Glute bridge','1 × 12'],['Cable external rotation','1 × 15/side']]],
@@ -334,11 +341,16 @@ const KEY_ALIAS={'pm5-single-leg-dumbbell-hip-thrust-back-on-bench':'pm5-barbell
 
 const durs=dose=>{const out=[];if(dose.includes('('))return out;const re=/(\d+)(?:–(\d+))?\s*(s|min)\b/g;let m;while(m=re.exec(dose)){const f=m[3]==='min'?60:1;for(const v of [m[1],m[2]])if(v){const x=+v*f;if(!out.includes(x))out.push(x)}}return out};
 const lab=s=>s>=60&&s%60===0?(s/60)+' min':s+' s';
+const WALKY=n=>/walk|treadmill|incline/i.test(n)&&!/^march/i.test(n);
 function exRow(pre,e,sets,noLoadBlock){
  const [n,dose,tip,nl]=e,key=pre+'-'+slug(n),noLoad=noLoadBlock||nl;
  const d=dose.startsWith('×')?sets+' '+dose:dose;
  const last=noLoad?'':lastLoad(key);
- return `<div class="ex${noLoad?' nl':''}"><div><b>${esc(n)}</b>${d?' · <span class="dose">'+esc(d)+'</span>':''}${tip?'<small>'+esc(tip)+'</small>':''}${e[4]?`<div class="tms"><button class="tm" data-iv="${e[4].join('|')}" data-l="&#9654; ${e[4][3]==='Stretch'?'Run contract-relax':'Run intervals'}" aria-label="Start">&#9654; ${e[4][3]==='Stretch'?'Run contract-relax':'Run intervals'}</button></div>`:''}${(t=>t.length?'<div class="tms">'+t.map(x=>`<button class="tm" data-s="${x}" data-l="&#9654; ${lab(x)}" aria-label="Start ${lab(x)} timer">&#9654; ${lab(x)}</button>`).join('')+'</div>':'')(durs(d))}</div>${noLoad?'':`<input data-k="${key}" aria-label="Weight for ${esc(n)}" placeholder="${last?'last '+esc(last):'lb / band'}" autocomplete="off">`}</div>`}
+ /* timer sits on the exercise's own line; tip, speed/incline and notes go below it */
+ const tms=(e[4]?`<button class="tm" data-iv="${e[4].join('|')}" data-l="&#9654; ${e[4][3]==='Stretch'?'Run contract-relax':'Run intervals'}" aria-label="Start">&#9654; ${e[4][3]==='Stretch'?'Run contract-relax':'Run intervals'}</button>`:'')+durs(d).map(x=>`<button class="tm" data-s="${x}" data-l="&#9654; ${lab(x)}" aria-label="Start ${lab(x)} timer">&#9654; ${lab(x)}</button>`).join('');
+ const si=WALKY(n)?`<div class="si">${[['speed','Speed (km/h)'],['incline','Incline (%)']].map(([f,l])=>{const k=key+'-'+f,lv=lastLoad(k);return `<label><span>${l}</span><input data-k="${k}" inputmode="decimal" autocomplete="off" placeholder="${lv?'last '+esc(lv):''}" aria-label="${l} for ${esc(n)}"></label>`}).join('')}</div>`:'';
+ const note=noLoad?'':`${last?'<div class="last">Last time: '+esc(last)+'</div>':''}<textarea class="note" data-k="${key}" rows="1" aria-label="Weight and notes for ${esc(n)}" placeholder="Weight, band, notes"></textarea>`;
+ return `<div class="ex nl"><div><div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span style="flex:1 1 160px"><b>${esc(n)}</b>${d?' · <span class="dose">'+esc(d)+'</span>':''}</span>${tms?'<span class="tms" style="margin-top:0">'+tms+'</span>':''}</div>${tip?'<small>'+esc(tip)+'</small>':''}${si}${note}</div></div>`}
 
 
 /* Factory gym from Fri Jan 29, 2027 (agreed Dec 27): swaps for equipment the friend's gym had and Factory doesn't. null drops a move; extra adds one after it. */
@@ -378,7 +390,7 @@ function renderPlan(){
  $('#wk').textContent=W?`Week ${w} of ${NW} · ${W.sets} sets · ${W.eff}. ${W.f}`:(view<WEEKS[1].from?'Week 1 starts Sunday, Dec 27. Morning sessions can start any time.':'The training block has ended. Review your Log.');
  let h=HOLI[view]?`<div class="msg">${esc(HOLI[view])}</div>`:'';
  if(MORN[dow]){const[t,ex]=MORN[dow];h+=`<section class="sess"><div class="hd"><h2>Morning · ${esc(t)}</h2><div class="rule"><i></i><b></b></div></div><div class="sub">6:00–6:45. Warm-up and rehab moves at home, then 20 min of cardio in the building gym. Pick one machine by how your body feels.</div><details><summary>Daily warm-up · 8 min</summary><ol>${WARM.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol></details><div class="blk">${ex.map(e=>exRow('am'+dow,e,sets,0)).join('')}<h3>Cardio · 20 min, pick one</h3><div class="bn">Effort: breathing hard but still able to talk in short sentences. First 3 min and last 2 min easy.</div>${[['Option 1 · Incline treadmill walk','20 min','Brisk walk at 8–10% incline, about 5–6 km/h. No handrails, stand tall. Best for hiking. Drop the incline if your knees or ankles complain.'],['Option 2 · Recumbent bike','20 min','Seat set so the knee stays slightly bent at the bottom of the pedal stroke. Steady 70–90 rpm with enough resistance to feel your legs work. Easiest on knees and back.'],['Option 3 · Rowing machine','20 min','Damper 3–5. Legs push first, then lean back slightly, then pull with the arms; reverse on the way back. Steady 20–24 strokes a minute. Back stays tall; stop if your low back or shoulder complains.'],['Option 4 · Elliptical','20 min','Stand tall, whole foot on the pedals, heels down; hands light on the handles. Moderate resistance at a steady pace, with a little incline if it has one. Low impact on knees and ankles.']].map(e=>exRow('am'+dow,[...e,1],sets,0)).join('')}</div></section>`}
- if(GYM[dow]){const[t,sub0,f0]=GYM[dow],isF=view>=FAC_FROM,sub=sub0+(isF?' At Factory from Fri Jan 29.':''),f=isF?(x=>facBlocks(f0(x))):f0;h+=`<section class="sess"><div class="hd"><h2>Evening · ${esc(t)}</h2><div class="rule"><i></i><b></b></div></div><div class="sub">${esc(sub)}</div>${f(w||1).map(([bt,bn,nl,ex])=>`<div class="blk"><h3>${esc(bt)}</h3>${bn?'<div class="bn">'+esc(bn)+'</div>':''}${ex.map(e=>exRow('pm'+dow,e,sets,nl)).join('')}</div>`).join('')}</section>`}
+ if(GYM[dow]){const[t,sub0,f0]=GYM[dow],isF=view>=FAC_FROM,sub=sub0+(isF?' At Factory from Fri Jan 29.':''),f=isF?(x=>facBlocks(f0(x))):f0;h+=`<section class="sess"><div class="hd"><h2>Evening · ${esc(t)}</h2><div class="rule"><i></i><b></b></div></div><div class="sub">${esc(sub)}</div>${f(w||1).map(([bt,bn,nl,ex])=>`<div class="blk"><h3>${esc(bt)}</h3>${bn?'<div class="bn">'+esc(bn)+'</div>':''}${/hold each stretch 60 s/i.test(bn)?'<div class="tms hd60"><button class="tm" data-s="60" data-hold="1" data-l="&#9654; 60 s hold" aria-label="Start a 60 second hold; tap again for the next stretch">&#9654; 60 s hold</button></div>':''}${ex.map(e=>exRow('pm'+dow,e,sets,nl)).join('')}</div>`).join('')}</section>`}
  if(dow===4)h+=`<section class="sess"><div class="hd"><h2>Evening · Climbing</h2><div class="rule"><i></i><b></b></div></div><div class="sub">Tap Start when you begin and Stop when you finish, or just tick the box afterwards. Note grades or hard moves.</div>${climbHTML()}</section>`;
  if(dow===6)h+=`<section class="sess"><div class="hd"><h2>Optional · Long walk with a daypack</h2><div class="rule"><i></i><b></b></div></div><div class="sub">90 min, hills or stairs if you can.</div><div class="blk">${exRow('sat',['Walk with daypack','90 min','Log pack weight and elevation if you know it.'],sets,0)}</div></section>`;
  if(dow===0)h+=`<section class="sess"><div class="hd"><h2>Morning · Climbing</h2><div class="rule"><i></i><b></b></div></div><div class="sub">Tap Start when you begin and Stop when you finish, or just tick the box afterwards. Note grades or hard moves.</div>${climbHTML()}</section>`;
@@ -396,7 +408,7 @@ function renderDays(){
  $('#days').innerHTML=h}
 function fillInputs(force){
  const d=days[view]||{},ld=d.loads||{},fe=document.activeElement,off=!unlocked&&(pending||(!ready&&!!db)),keep=!force&&dirty;
- document.querySelectorAll('#plan input[data-k]').forEach(i=>{if(!keep&&(i!==fe||force))i.value=ld[i.dataset.k]||'';i.disabled=off});
+ document.querySelectorAll('#plan input[data-k],#plan textarea[data-k]').forEach(i=>{if(!keep&&(i!==fe||force))i.value=ld[i.dataset.k]||'';i.disabled=off;if(i.tagName==='TEXTAREA')grow(i)});
  const n=$('#notes');if(!keep&&(n!==fe||force))n.value=d.notes||'';n.disabled=off;
 }
 
@@ -405,7 +417,7 @@ function scheduleSave(){
  dirty=true;$('#saved').textContent='Saving…';
  clearTimeout(saveT);const date=view;saveT=setTimeout(()=>save(date),700);
 }
-function collect(){const loads={...((days[view]||{}).loads||{})};document.querySelectorAll('#plan input[data-k]').forEach(i=>{const v=i.value.trim();if(v)loads[i.dataset.k]=v;else delete loads[i.dataset.k]});return{date:view,notes:$('#notes').value,loads,updated:Date.now()}}
+function collect(){const loads={...((days[view]||{}).loads||{})};document.querySelectorAll('#plan input[data-k],#plan textarea[data-k]').forEach(i=>{const v=i.value.trim();if(v)loads[i.dataset.k]=v;else delete loads[i.dataset.k]});return{date:view,notes:$('#notes').value,loads,updated:Date.now()}}
 function save(date){
  if(date!==view)return;
  const data=collect();days[date]=data;
@@ -462,8 +474,10 @@ const sheetRow=(id,s,extraDate)=>{const a=edT(s.start),b=edT(s.end),dd=dayDetail
   details:['paused '+Math.round(s.pausedMs/6000)/10+' min ('+s.pauses+')',dd.w&&'weights '+dd.w,de&&de.w&&extraDate+' weights '+de.w].filter(Boolean).join('; '),
   notes:[dd.n,de&&de.n&&extraDate+': '+de.n].filter(Boolean).join(' | '),id:'tut-'+id}};
 let ac=null,cd=null;
-function beep(n,freq,len){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();for(let i=0;i<n;i++){const t=ac.currentTime+i*(len+0.12),o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+len);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len+0.02)}}catch{}}
+function beep(n,freq,len,type,vol){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();for(let i=0;i<n;i++){const t=ac.currentTime+i*(len+0.12),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.5,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+len);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len+0.02)}}catch{}}
 let wl=null;
+/* timer end: louder, sharper, longer (square wave, two tones, about 3 s) plus a whole-screen flash */
+function endAlarm(){for(let k=0;k<3;k++)setTimeout(()=>{beep(1,1320,0.28,'square',0.9);setTimeout(()=>beep(1,990,0.28,'square',0.9),320)},k*900);try{navigator.vibrate&&navigator.vibrate([400,150,400,150,600])}catch{}const f=document.getElementById('flash');if(f){f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}}
 function stopCd(){if(!cd)return;clearInterval(cd.iv);cd.btn.classList.remove('on');cd.btn.innerHTML=cd.btn.dataset.l;cd=null;try{wl&&wl.release()}catch{}wl=null}
 function runCd(b,phases){stopCd();beep(1,0.01,0.01);try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(x=>wl=x,()=>{})}catch{}
  let t=Date.now()+2000;const ps=phases.map(p=>{const o={...p,s:t,e:t+p.d*1000};t=o.e;return o});
@@ -471,14 +485,21 @@ function runCd(b,phases){stopCd();beep(1,0.01,0.01);try{navigator.wakeLock&&navi
 function cdTick(){if(!cd)return;const now=Date.now(),b=cd.btn,ps=cd.ps;
  if(now<ps[0].s){b.textContent='Get ready '+Math.ceil((ps[0].s-now)/1000);return}
  const i=ps.findIndex(p=>p.e>now);
- if(i<0){const btn=b;stopCd();beep(3,880,0.25);try{navigator.vibrate&&navigator.vibrate([200,100,200,100,200])}catch{}btn.textContent='Done';setTimeout(()=>{if(btn.textContent==='Done')btn.innerHTML=btn.dataset.l},2500);return}
+ if(i<0){const btn=b;stopCd();endAlarm();btn.textContent='Done';setTimeout(()=>{if(btn.textContent==='Done')btn.innerHTML=btn.dataset.l},2500);return}
  const p=ps[i];if(i!==cd.i){cd.i=i;beep(p.n,p.f,0.18);try{i&&navigator.vibrate&&navigator.vibrate(300)}catch{}}
  const left=Math.ceil((p.e-now)/1000);if(left<=3&&cd.tk!==i+':'+left&&p.d>5){cd.tk=i+':'+left;beep(1,440,0.06)}
  b.textContent=(p.l?p.l+' · ':'')+clockFmt(left*1000)}
-$('#plan').addEventListener('click',e=>{const b=e.target.closest('button.tm');if(!b)return;if(cd&&cd.btn===b){stopCd();return}
+/* every exercise timer tap is its own sheet row: Edmonton tap time, exercise, timer length */
+function logTimer(b,secs,label){if(!window.toSheet)return;const now=Date.now(),t=edT(now),ex=b.closest('.ex');let h3=null;for(let p=(ex||b.closest('.tms')).previousElementSibling;p;p=p.previousElementSibling)if(p.tagName==='H3'){h3=p;break}if(!h3){const se=b.closest('.sess');h3=se&&se.querySelector('h2')}
+ const name=b.dataset.hold?((h3?h3.textContent:'Stretch')+' · 60 s hold'):(ex&&ex.querySelector('b')?ex.querySelector('b').textContent:(h3?h3.textContent:'Timer'));
+ toSheet({date:t.d,page:'TUT',start:t.t,end:'',min:Math.round(secs/0.6)/100,mode:'Exercise timer',timerSet:label,result:name,details:'tapped '+t.d+' '+t.t+' (Edmonton)'+(h3&&!b.dataset.hold?'; '+h3.textContent:''),notes:'',id:'tut-tm-'+now})}
+$('#plan').addEventListener('click',e=>{const b=e.target.closest('button.tm');if(!b)return;if(cd&&cd.btn===b&&!b.dataset.hold){stopCd();return}
+ if(b.dataset.iv){const q=b.dataset.iv.split('|');logTimer(b,(+q[0])*(+q[1]+ +q[2])+(+q[5]||0),q[3]==='Stretch'?'contract-relax '+q[0]+' rounds':q[0]+' × ('+q[1]+' s / '+q[2]+' s)')}
+ else logTimer(b,+b.dataset.s,b.dataset.hold?'60 s':lab(+b.dataset.s));
  if(b.dataset.iv){const[r,x,y,la,lb,z,lc]=b.dataset.iv.split('|'),ph=[];for(let k=1;k<=+r;k++){ph.push({l:la+' '+k+'/'+r,d:+x,f:la==='Stretch'?520:880,n:la==='Stretch'?1:2},{l:lb+' '+k+'/'+r,d:+y,f:la==='Stretch'?880:520,n:la==='Stretch'?2:1})}if(z)ph.push({l:lc,d:+z,f:520,n:1});runCd(b,ph)}
  else runCd(b,[{l:'',d:+b.dataset.s,f:660,n:1}])});
-$('#plan').addEventListener('input',e=>{if(e.target.matches('input[data-k]'))scheduleSave()});
+const grow=t=>{t.style.height='auto';t.style.height=Math.max(44,t.scrollHeight+2)+'px'};
+$('#plan').addEventListener('input',e=>{if(e.target.matches('textarea[data-k]'))grow(e.target);if(e.target.matches('input[data-k],textarea[data-k]'))scheduleSave()});
 $('#notes').addEventListener('input',scheduleSave);
 $('#plan').addEventListener('click',e=>{const b=e.target.closest('button.ftb');if(!b)return;
  if(b.id==='ftAllBtn'){if(ftAllSt){const ms=Date.now()-ftAllSt;ftAllSet(0);beep(3,880,0.2);const i=document.querySelector('#plan input[data-k="ft-total-time"]');if(i){i.value=clockFmt(ms);i.dispatchEvent(new Event('input',{bubbles:true}))}}else{ftAllSet(Date.now());beep(1,880,0.15)}ftAllTick()}
@@ -496,7 +517,7 @@ $('#tPlan').addEventListener('click',()=>{setTab('plan');const t=ymd(edNow());if
 
 let SH=[];addEventListener('load',()=>window.sheetLog&&sheetLog('TUT',r=>{SH=r;renderLog()}));
 /* sessions logged from another copy of this page come back from the sheet */
-const shExtra=()=>{const have=new Set(sessions.map(x=>'tut-'+x.id));return SH.filter(x=>x.id&&!have.has(x.id))};
+const shExtra=()=>{const have=new Set(sessions.map(x=>'tut-'+x.id));return SH.filter(x=>x.id&&!have.has(x.id)&&x.mode!=='Exercise timer')};
 function renderLog(){
  const xs=shExtra();
  const s=[...sessions].sort((a,b)=>(b.start??parse(b.date).getTime())-(a.start??parse(a.date).getTime())),tot=s.reduce((t,x)=>t+(x.activeMs||0),0);
