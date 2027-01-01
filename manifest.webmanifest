@@ -1,8 +1,9 @@
 {
  "name": "Activities",
  "short_name": "Activities",
- "start_url": "./",
- "scope": "./",
+ "id": "./index.html",
+ "start_url": "./index.html",
+ "scope": "./index.html",
  "display": "standalone",
  "background_color": "#c2552d",
  "theme_color": "#c2552d",

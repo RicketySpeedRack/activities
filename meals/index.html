@@ -259,7 +259,8 @@ const mealName=(k,dowS)=>{const m=(DAY[parse(dowS).getUTCDay()].meals||[]).find(
 function logRow(date,k){const D=dayOf(date),st=D.meals[k]||{},pk=D.pick[k],m=(DAY[parse(date).getUTCDay()].meals||[]).find(x=>x.k===k),now=ed(Date.now());
  const opt=optOf(m,pk),label=m?(m.when.split(',')[0]+' \u00b7 Option: '+(opt||'none picked')):k,res=RES[A(st)];
  const h=[...(res+'|'+(st.note||'')+'|'+(pk||''))].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36);
- window.toSheet&&toSheet({date,page:'Meals',start:now.t,end:'',min:'',mode:'Tick',timerSet:k,result:res,details:label,notes:st.note||'',id:'meals-'+date+'-'+k+'-'+h})}
+ /* Date and time are when you tapped (Edmonton); the meal's own day stays in Details and in the id */
+ window.toSheet&&toSheet({date:now.d,page:'Meals',start:now.t,end:'',min:'',mode:'Tick',timerSet:k,result:res,details:'Meal day '+date+' \u00b7 '+label,notes:st.note||'',id:'meals-'+date+'-'+k+'-'+h})}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.d){view=b.dataset.d;render();return}
  const D=dayOf(view);
@@ -286,7 +287,7 @@ $('#ideaAdd').onclick=()=>{const t=$('#ideaT').value.trim();if(!t)return;const n
 $('#tPlan').onclick=()=>{tab(false);view=ed(Date.now()).d;render();scrollTo(0,0)};$('#tLog').onclick=()=>tab(true);
 /* sheet read-back: rows from any copy of this page fill in days this copy has not seen */
 let SH=[];
-function applySheet(){const latest={};SH.forEach(r=>{if(r.mode!=='Tick'||!r.timerSet)return;latest[r.date+'|'+r.timerSet]=r});
+function applySheet(){const latest={};SH.forEach(r=>{if(r.mode!=='Tick'||!r.timerSet)return;const md=(String(r.id||'').match(/^meals-(\d{4}-\d{2}-\d{2})-/)||[])[1]||r.date;latest[md+'|'+r.timerSet]={...r,date:md}});
  Object.values(latest).forEach(r=>{const D=dayOf(r.date),st=D.meals[r.timerSet];if(st&&st.ate!==undefined)return;const v=Object.keys(RES).find(c=>RES[c]===r.result)||(r.result==='Didn\'t eat'?'x':'n');D.meals[r.timerSet]={ate:v,note:r.notes||''};const o=String(r.details||'').split('Option: ')[1],mm=(DAY[parse(r.date).getUTCDay()].meals||[]).find(x=>x.k===r.timerSet);if(o&&mm&&mm.pick&&!D.pick[r.timerSet]){const e=Object.entries(mm.pick).find(([,v])=>v[0]===o);if(e)D.pick[r.timerSet]=e[0]}});}
 function renderLog(){const rows=[];Object.entries(S.days).forEach(([d,D])=>Object.entries(D.meals||{}).forEach(([k,st])=>{if(st.ate===undefined)return;const pk=D.pick&&D.pick[k];rows.push([d,k,st,pk])}));
  rows.sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0);
