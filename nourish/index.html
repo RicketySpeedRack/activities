@@ -40,8 +40,7 @@ const URL = 'https://script.google.com/macros/s/AKfycbyOiSmNWEWeTRbWjQX-vpg8VsJQ
 const $ = id => document.getElementById(id);
 const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
 const say = (t, cls) => { $('msg').textContent = t; $('msg').className = cls || ''; };
-let d = null;
-try { const m = location.hash.match(/#d=(.*)$/); if (m) d = JSON.parse(decodeURIComponent(m[1])); } catch (e) { d = null; }
+let d = null, runs = 0;
 const sum = () => {
   const p = [];
   if (Array.isArray(d.rows)) p.push(d.rows.length + (d.rows.length === 1 ? ' food entry' : ' food entries') + ' for ' + d.date);
@@ -59,21 +58,29 @@ async function go(key) {
     ls('sheet-key', key);
     const body = Object.assign({}, d, { k: key });
     await fetch(URL + '?d=' + encodeURIComponent(JSON.stringify(body)), { mode: 'no-cors', credentials: 'omit' });
-    say('Sent: ' + sum() + '.', 'ok');
+    say('Sent at ' + new Date().toLocaleTimeString([], { timeZone: 'America/Regina', hour: 'numeric', minute: '2-digit' }) + ': ' + sum() + '.', 'ok');
     $('what').textContent = 'You can close this tab and go back to Nourish. Sending the same day again replaces it, so nothing doubles up.';
   } catch (e) { say('Could not reach your sheet. Check your connection, then reload this page to try again.', 'bad'); }
 }
 $('keyBox').onsubmit = e => { e.preventDefault(); const v = $('keyIn').value.trim(); if (v) go(v); };
-if (!d) say('Open this from Send to sheet in Nourish.');
-else {
+/* A second Send to sheet can land in this same tab with only the part after # changed,
+   which doesn't reload the page, so each change of that part starts a new send. */
+function start() {
+  const me = ++runs; d = null; $('what').textContent = ''; $('keyBox').hidden = true;
+  try { const m = location.hash.match(/#d=(.*)$/); if (m) d = JSON.parse(decodeURIComponent(m[1])); } catch (e) { d = null; }
+  if (!d) return say('Open this from Send to sheet in Nourish.');
+  say('Sending to your Activities sheet…');
   $('what').textContent = 'From Nourish: ' + sum() + '.';
   const saved = ls('sheet-key'), fromNourish = d.k;
   delete d.k;
   (async () => {
-    for (const k of [saved, fromNourish]) if (k) { try { if (await check(k)) return go(k); } catch (e) { return say('Could not reach your sheet. Check your connection, then reload this page to try again.', 'bad'); } }
+    for (const k of [saved, fromNourish]) if (k) { try { if (await check(k)) return me === runs && go(k); } catch (e) { return say('Could not reach your sheet. Check your connection, then reload this page to try again.', 'bad'); } }
     askKey(!!(saved || fromNourish));
   })();
 }
+addEventListener('hashchange', start);
+addEventListener('pageshow', e => { if (e.persisted) start(); });
+start();
 }
 </script>
 </body>
